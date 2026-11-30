@@ -68,7 +68,7 @@ group :test do
   gem "axe-core-capybara", "~> 4.14", require: "axe-capybara"
   gem "axe-core-rspec", "~> 4.14", require: "axe-rspec"
   gem "capybara", "~> 3.40"
-  gem "selenium-webdriver", "~> 4.53"
+  gem "selenium-webdriver", "~> 4.54"
 end
 
 group :development do
