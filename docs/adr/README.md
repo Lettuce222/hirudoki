@@ -30,7 +30,6 @@
 | [0004](0004-use-hotwire-and-tailwind.md) | Accepted | ERB、Hotwire、Tailwind CSSを採用する |
 | [0005](0005-use-devise-for-authentication.md) | Accepted | 利用者と管理者の認証にDeviseを採用する |
 | [0006](0006-track-decisions-and-delivery-in-linear.md) | Accepted | 意思決定待ちと実装進捗をLinearで管理する |
-| [0007](0007-use-a-single-wall-clock-work-log.md) | Accepted | 作業時間を単一の壁時計で記録する |
 | [0008](0008-pin-runtime-and-dependency-versions.md) | Accepted | Ruby 3.4.12・Rails 8.1.4.1・PostgreSQL 18を固定する |
 | [0009](0009-use-rspec-capybara-and-red-green-refactor.md) | Accepted | RSpec・Capybara・SeleniumでTDDを行う |
 | [0010](0010-use-a-private-submission-repository.md) | Accepted | 個人の非公開リポジトリで準備し提出時に採点者へ共有する |

@@ -51,10 +51,6 @@ system specを含む実行前に `RAILS_ENV=test bin/rails db:prepare` と `bin/
 - 朝10時の締切は日本時間で判定します。注文の単価と割引単価を保存し、月別請求は提供月のキャンセルされていない注文の保存済み合計を足します。[締切の設計判断](docs/adr/0023-order-cutoff-in-japan.md)
 - 利用者と管理者は認証と管理画面への権限を分けています。[管理者認証の設計判断](docs/adr/0020-separate-administrator-access.md)
 
-## Work log
-
-課題に関する全作業を `bin/work-log` で記録します。開始・中断・終了の運用は [`docs/work-log/README.md`](docs/work-log/README.md)、リポジトリでの集計は [`docs/work-log/summary.md`](docs/work-log/summary.md) を参照してください。提出時点の集計は提出資料に同梱します。エージェントは [`AGENTS.md`](AGENTS.md) と [work-log skill](.agents/skills/work-log/SKILL.md) に従います。
-
 ## Requirement traceability
 
 PDFの要件・受入確認方法・Linearチケットの対応は [要件対応表](docs/requirements/traceability.md) を参照してください。実装後のテスト・本番確認の証跡も同表の要件IDと関連付けます。
