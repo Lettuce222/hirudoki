@@ -43,10 +43,15 @@ bin/dev
 
 ## Test and quality checks
 
+まとめて確認するには `bin/ci` を実行します。個別に実行する場合は、使うツールのグループを `BUNDLE_WITH` で有効にします。
+
 ```sh
 bundle exec rspec
-bundle exec rubocop --no-parallel --cache false
-bundle exec brakeman --no-pager
+BUNDLE_WITH=lint bundle install
+BUNDLE_WITH=lint bin/rubocop --no-parallel --cache false
+BUNDLE_WITH=security bundle install
+BUNDLE_WITH=security bin/brakeman --no-pager
+BUNDLE_WITH=security bin/bundler-audit
 ```
 
 system specを含む実行前に `RAILS_ENV=test bin/rails db:prepare` と `bin/rails tailwindcss:build` を実行します。初回はSelenium ManagerによるChrome・driverの取得にネットワークが必要です。詳しいTDD手順は [テスト運用](docs/testing/tdd.md) を参照してください。

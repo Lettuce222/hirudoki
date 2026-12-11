@@ -1,4 +1,7 @@
 #!/usr/bin/env ruby
+ENV["BUNDLE_WITH"] = [ ENV["BUNDLE_WITH"], "security", "lint" ].compact.join(":")
+system("bundle", "check", out: File::NULL) || system("bundle", "install", exception: true)
+
 require_relative "../config/boot"
 require "active_support/continuous_integration"
 
