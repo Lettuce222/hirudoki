@@ -35,6 +35,11 @@ Ruby 4用のGemを使い回せないため再インストールが必要だが�
 - Ruby を 4.0.10 に更新する。`.ruby-version` をバージョン指定の正本とし、ローカルの Mise、Gemfile、CI から参照する。Render は同じバージョンを記録した `Gemfile.lock` を使用する。
 - `mise.toml` で `.ruby-version` の読み込みを有効にする。PostgreSQL と libvips のインストール手順は README に記載する。
 
+## Gemfileのバージョン指定（2026-12-12）
+
+- Gemのバージョンは `Gemfile.lock` で管理する。`Gemfile` で制約が必要な場合は理由をコメントに記す。既知の脆弱性はCIの `bundler-audit` で検査する。
+- DependabotのBundler更新には `lockfile-only` を指定する。
+
 ## Sources
 
 - [Render Ruby version](https://render.com/docs/ruby-version)
@@ -42,3 +47,4 @@ Ruby 4用のGemを使い回せないため再インストールが必要だが�
 - [Render PostgreSQL version support](https://render.com/docs/postgresql-upgrading)
 - [RSpec Rails supported versions](https://github.com/rspec/rspec-rails)
 - [ruby/setup-ruby](https://github.com/ruby/setup-ruby)
+- [Gemfileのベストプラクティス](https://r7kamura.com/articles/2024-11-30-gemfile)

@@ -46,6 +46,8 @@ jobs:
 
   scan_ruby:
     runs-on: ubuntu-latest
+    env:
+      BUNDLE_WITH: security
 
     steps:
       - name: Checkout code
@@ -80,6 +82,7 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     env:
+      BUNDLE_WITH: lint
       RUBOCOP_CACHE_ROOT: tmp/rubocop
     steps:
       - name: Checkout code

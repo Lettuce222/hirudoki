@@ -17,6 +17,9 @@ require:
   - ./lib/rubocop/cop/hirudoki/spec_described_class
   - ./lib/rubocop/cop/hirudoki/strong_parameters_method
 
+Bundler/OrderedGems:
+  Enabled: true
+
 FactoryBot:
   Enabled: true
 
