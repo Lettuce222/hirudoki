@@ -30,6 +30,11 @@ Walking SkeletonはローカルにあったRuby 4.0.1で生成した暫定構成
 
 Ruby 4用のGemを使い回せないため再インストールが必要だが、環境を再現しやすくなる。Renderの将来の標準変更にも依存しない。
 
+## 更新（2026-12-12）
+
+- Ruby を 4.0.10 に更新する。`.ruby-version` をバージョン指定の正本とし、ローカルの Mise、Gemfile、CI から参照する。Render は同じバージョンを記録した `Gemfile.lock` を使用する。
+- `mise.toml` で `.ruby-version` の読み込みを有効にする。PostgreSQL と libvips のインストール手順は README に記載する。
+
 ## Sources
 
 - [Render Ruby version](https://render.com/docs/ruby-version)

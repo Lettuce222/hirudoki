@@ -4,26 +4,34 @@
 
 ## Requirements
 
-- Ruby 3.4.13（`.ruby-version`）
+- [Mise](https://mise.jdx.dev/installing-mise.html)
+- Ruby 4.0.10（`.ruby-version`）
 - PostgreSQL 18
 - Bundler 4.1.0（`Gemfile.lock`）
+- libvips（画像処理用）
 
 バージョン判断は [ADR 0008](docs/adr/0008-pin-runtime-and-dependency-versions.md)、テスト方針は [ADR 0009](docs/adr/0009-use-rspec-capybara-and-red-green-refactor.md) を参照してください。
 
 ## Setup
 
-```sh
-bundle install
-bin/rails db:prepare
-```
-
-macOSのHomebrewでは `brew install ruby@3.4 postgresql@18` で用意できます。既存Rubyとの競合を避け、必要ならコマンド実行時に `PATH=/opt/homebrew/opt/ruby@3.4/bin:/opt/homebrew/bin:$PATH` を指定します。`bundle config set --local path vendor/bundle` でローカルGemをプロジェクト内に隔離できます。
-
-PostgreSQLは起動済みである必要があります。Homebrewを使う場合は次のコマンドで起動できます。
+macOS で Homebrew を使う場合は、Mise と PostgreSQL、libvips をインストールして PostgreSQL を起動します。
 
 ```sh
+brew install mise postgresql@18 vips
 brew services start postgresql@18
 ```
+
+リポジトリのルートで、Mise が `.ruby-version` を読み込む設定を有効にしてセットアップします。
+
+```sh
+mise trust
+mise install
+mise exec -- ruby -v
+mise exec -- bundle install
+mise exec -- bin/rails db:prepare
+```
+
+シェルで Mise を有効にすると、以降は `bin/dev` や `bundle exec rspec` を直接実行できます。fish の場合は `mise activate fish | source` を実行します。ほかのシェルの設定は [Mise のシェル設定](https://mise.jdx.dev/cli/activate.html) を参照してください。
 
 ## Development
 
