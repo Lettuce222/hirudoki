@@ -10,6 +10,8 @@ GitHub Actionsのtest、lint、scan_ruby、scan_jsを品質ゲートにする。
 
 Brakemanとbundler-auditは `:security`、RuboCop一式は `:lint` のオプショングループに置く。CIの `scan_ruby` と `lint` は対応するグループを有効にし、ローカルの `bin/ci` は両方を有効にする。RuboCop本体はカスタムCopなどのspecでも使うため、`:test` にも含める。
 
+CIの `bundler-audit` は実行のたびにRubySecのアドバイザリを更新してからlockfileを監査する。Renderの本番サービスは `BUNDLE_FROZEN=true` でビルドし、`Gemfile` と `Gemfile.lock` に不一致があればビルドを失敗させる。
+
 新specを先にpushして意図したRedをCIで確認し、実装後のGreenを確認する。RenderはmainのchecksPassを条件にデプロイする。GitHub Freeのprivateリポジトリではmain保護を強制できないため、PRと成功したheadの確認を運用として守る。
 
 ## Alternatives considered
