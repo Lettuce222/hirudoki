@@ -1,49 +1,29 @@
-# Project agent rules
+# プロジェクトのエージェント運用ルール
 
-## Mandatory work logging
+## 作者が実装を進める方針
 
-Every activity that contributes to this technical assignment counts toward its 30-hour limit. This includes planning, research, decisions, account and environment setup, implementation, tests, debugging, UI/UX, deployment, documentation, waiting for task operations, and submission checks.
+理解負債を溜めず、変更の内容と理由を作者が自分で説明できるように、実装は原則として作者自身が行う。
 
-Before doing project work, read and follow `.agents/skills/work-log/SKILL.md`.
+- 相談や手順の質問を受けたら、エージェントは関連箇所を調べ、判断の理由と確認方法を示す。必要に応じて、変更箇所や最小限のコード例を案内する。
+- 作者が実装や編集を明示的に依頼した場合は、依頼された範囲の変更を行う。
 
-- Run `bin/work-log status` before starting.
-- Start the global clock when none is active.
-- When work is already active, including work performed by a parallel agent, add a note instead of starting an overlapping timer.
-- The primary agent stops the clock before work pauses or the final response is sent.
-- Never add parallel agent durations together. The submitted total is elapsed project wall time.
-- Do not edit `docs/work-log/work-log.jsonl` or its generated summary manually.
-- Include relevant Linear issue identifiers in the log.
+## 設計ルール
 
-## Design rules
+- 注文や評価など、操作の結果として残る事実をモデルで表す。フォームオブジェクトは `app/models` に置く。
+- リクエストスペックで複数の認証状態を扱うときは、最上位の `context` を認証状態ごとに分ける。認証状態が一つなら、ログインの準備は必要に応じて最上位の `before` に置く。
 
-Decided by the author on 2026-11-18. Sources: the author's design policy, texta.fm episode 3 "Low-Code Development", and 『パーフェクト Ruby on Rails』 Part 5. The acceptance bar for this assignment is that the author can explain every line of the final code. Prefer simple code over clever code; if a line cannot be explained plainly, simplify or rewrite it.
+## 画面設計
 
-- Model facts, not procedures. Represent an operation as creating a domain record (for example, a payment is a Payment record that gets created, not a payment service that runs).
-- Fat Model, Skinny Controller. Express queries as model scopes and class methods. Put validations in the model and duplicate them with DB constraints.
-- The tools from Part 5 are normal tools, not exceptions: value objects, models not backed by a database table, form objects, concerns, and callback objects. Form objects are models and live in `app/models`.
-- Tests: write each `it` description as a simple sentence that reads as the specification. Keep the test pyramid in mind.
-- Writing split (t-wada): How goes in code, What goes in tests, Why goes in commit messages, Why not goes in code comments.
-- Keep expectations in `it`, use `let` for data referenced by examples, and use `before` for shared setup needed only for its side effects.
-- Request specs correspond one-to-one with controllers. Match the controller name and namespace in the spec path, and exercise each controller in its own request spec.
-- Group request specs by authentication state with top-level `context` blocks when the file covers multiple states. Put shared sign-in setup in each authenticated context’s `before`. When every example uses the same authentication state, share any sign-in setup in a top-level `before` without an extra context. Add other contexts only when they distinguish meaningful preconditions.
-- コードの説明コメントは日本語で書く。新規・変更されたRubyのコメントは `bin/check-ruby-comments` で確認する。
-- ADRs sparingly: only for architecture-wide decisions, decisions not tied to a specific file, and library adoption. The latest decision must be understandable from the latest code alone.
-- Verification: verify through correct linters and tests, not through adversarial review of generated code. When a rule can be enforced by RuboCop or a spec, enforce it there instead of relying on review.
+プロトタイプとアプリの画面は、[Damir Sokolovsky の unslop](https://github.com/heydamir/unslop) の画面設計指針に従う。次に行う入力や操作が目に入りやすいようにする。操作に必要なラベル、状態表示、案内を残し、キャッチコピー、装飾用のバッジ、フォームと同じ内容を繰り返す見出しは省く。
 
-Run `bin/rubocop` and `bundle exec rspec`. Machine-checkable design rules live in `.rubocop.yml` and `spec/design_rules_spec.rb`.
+## 意思決定と進捗管理
 
-## Interface design
-
-Follow the visual design guidance in [unslop by Damir Sokolovsky](https://github.com/heydamir/unslop) for prototypes and product screens. Give the next input or action visual priority. Keep labels, status and instructions that help people act. Omit slogans, decorative badges and headings that repeat what the form already says.
-
-## Decisions and progress
-
-- Before implementing a UX change, prepare a simple interactive HTML prototype for the affected ticket, with brief explanations and one main successful journey. Align on the screen order, inputs, and destination; do not turn the prototype into an exhaustive error or boundary-case simulator. Work out detailed validation and error conditions with TDD when implementing the product.
-- Keep review HTML and its supporting materials in the ignored tmp/ux directory only during initial alignment. Record the approved journey and revision in Linear before implementing it. The shipped code and specs are the source of truth. If the agreed experience changes, review that change before implementation. Prototype preparation and time passing are not approval. Internal changes without a UX change do not need this gate; Markdown/Mermaid may accompany the HTML as supporting material.
-- Treat discussion questions as requests for explanation, not as rejection, approval, or instructions to change a decision. Explain the rationale and options; change an agreed policy only when the user explicitly requests or approves the change. Mark unresolved proposals clearly.
+- UX を変更する実装に着手する前に、対象チケットごとに、短い説明と代表的な正常系の導線を一つ含む、操作可能な簡単な HTML プロトタイプを用意する。画面の順序、入力項目、到達先について認識を合わせる。プロトタイプで扱う範囲はこの認識合わせに絞り、詳しいバリデーションやエラー条件は、境界値も含めて本体の実装時に TDD で詰める。
+- 初回の認識合わせの間に限り、レビュー用 HTML と補足資料を Git の管理対象外の `tmp/ux/` に置く。プロトタイプの作成や時間の経過だけで実装に進まず、導線の承認を得たうえで、承認された導線と版を実装前に Linear に記録する。実装後は、提供するコードとスペックを正本とする。合意した UX を変更する場合は、実装前にその変更をレビューする。UX に影響しない内部変更では、この事前確認を省略できる。HTML に添える補足資料には Markdown や Mermaid を使ってよい。
+- 議論中の質問には、判断の理由と選択肢を説明する。却下、承認、方針変更の指示は、ユーザーの明示的な意思表示を待つ。合意済みの方針は、ユーザーが変更を明示的に依頼または承認した場合に限って変更する。未決定の提案には、その旨を明記する。
 
 - 利用者に資料を案内するときは、日本語で読める一次資料を優先する。
-- Record significant technical and process decisions in `docs/adr/`.
-- Keep implementation progress, time budgets, dependencies, and pending decisions in the Linear project `ひるどき 技術試験`.
-- An accepted decision is not complete until its ADR and Linear issue agree.
-- Keep `docs/requirements/traceability.md` aligned with PDF requirements and their Linear tickets. When completing a slice, record the covered requirement IDs, spec paths/results, and production verification evidence in the ticket and the document's evidence table. Ticket creation alone is not evidence of implementation.
+- 技術や進め方に関する重要な判断は `docs/adr/` に記録する。
+- 実装の進捗、時間の配分、依存関係、保留中の判断は、Linear の `ひるどき 技術試験` プロジェクトで管理する。
+- 合意した判断は、ADR と対応する Linear チケットの記載をそろえて完了とする。
+- `docs/requirements/traceability.md` を、課題 PDF の要件と対応する Linear チケットに合わせて更新する。実装の一区切りが完了したら、対応した要件 ID、スペックのパスと実行結果、本番での検証証跡を、チケットと同ファイルの証跡一覧の両方に記録する。実装の証跡にはコードや検証結果など、実装を確認できるものを使う。

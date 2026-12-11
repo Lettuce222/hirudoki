@@ -1,3 +1,0 @@
-#!/usr/bin/env ruby
-
-load File.expand_path("../.agents/skills/work-log/scripts/work_log.rb", __dir__)
