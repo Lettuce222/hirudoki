@@ -8,7 +8,7 @@
     <%= form_with model: [@menu, @order], class: "ui-form" do |form| %>
       <%= form.select :quantity, order_quantity_options(unit_price: @menu.bento.price, remaining:), {}, label: "個数" %>
       <%= form.select :delivery_area_id, @areas.map { |area| [ area.name, area.id ] }, { include_blank: "選択してください" }, label: "配達エリア", required: true %>
-      <%= form.text_field :delivery_address, label: "配達先住所", required: true, autocomplete: "street-address", wrapper: { class: "ui-form-wide" } %>
+      <%= form.text_field :delivery_address, label: "配達先住所", required: true, autocomplete: "street-address" %>
       <div class="ui-form-actions"><%= form.submit "注文確定" %></div>
     <% end %>
   <% else %>

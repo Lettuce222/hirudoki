@@ -5,7 +5,7 @@ RSpec.describe "Home", type: :system do
 
   viewports.each do |name, width, height|
     it "shows an accessible home page on #{name}" do
-      page.current_window.resize_to(width, height)
+      resize_viewport(width, height)
       visit root_path
 
       expect(page).to have_css("h1", text: "ひるどき")

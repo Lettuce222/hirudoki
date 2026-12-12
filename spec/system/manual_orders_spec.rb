@@ -12,7 +12,7 @@ RSpec.describe "手動注文", type: :system do
         area = create(:delivery_area, name: "駅前")
         create(:delivery_area, name: "受付休止", active: false)
         login_as(create(:user), scope: :user)
-        page.current_window.resize_to(width, height)
+        resize_viewport(width, height)
         visit daily_menus_path
         expect(page).to have_css("tbody tr td:last-child a.btn-white", text: "注文手続き")
         contrast = be_axe_clean.within("a.menu-order-action").checking_only("color-contrast").audit(page)

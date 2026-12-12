@@ -6,7 +6,7 @@
     <%= form.date_field :served_on, label: "提供日", required: true %>
     <%= form.select :bento_id, @bentos.map { |bento| [ bento.name, bento.id ] }, { prompt: "選択してください" }, label: "弁当", required: true %>
     <% if @bentos.empty? %>
-      <p class="ui-form-wide">先に<%= link_to "弁当登録", new_admin_bento_path %>で弁当を登録してください。</p>
+      <p>先に<%= link_to "弁当登録", new_admin_bento_path %>で弁当を登録してください。</p>
     <% end %>
     <%= form.number_field :capacity, label: "提供数上限（個）", min: 0, required: true %>
     <div class="ui-form-actions"><%= form.submit "保存" %></div>

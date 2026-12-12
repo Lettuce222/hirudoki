@@ -82,19 +82,17 @@
 }
 
 .ui-form {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
   padding: 1.5rem;
   border: 1px solid #d8e1d9;
   border-radius: .875rem;
   background: #fff;
 }
 
-.ui-form--stacked { grid-template-columns: minmax(0, 1fr); }
 .ui-form--filter {
-  display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
   align-items: end;
   max-width: 49rem;
@@ -103,12 +101,9 @@
 .ui-form--filter .form-group { flex: 1 1 12rem; }
 .ui-form--filter :is(.form-input, .form-select) { height: 3rem; line-height: normal; }
 .ui-form--filter .ui-form-actions { border: 0; padding: 0; }
-.ui-form .form-group { min-width: 0; }
-.ui-form :is(.form-input, .form-select) { min-height: 2.75rem; }
+.ui-form .form-group { min-width: 0; margin-bottom: 0; }
 .ui-form :has(> .form-input-checkbox) { display: flex; align-items: center; gap: .5rem; }
 .ui-form .form-input-checkbox { flex-shrink: 0; background-repeat: no-repeat; }
-.ui-form .form-input-checkbox + label { margin: 0; }
-.ui-form-wide, .ui-form-actions { grid-column: 1 / -1; }
 .ui-form-actions { border-top: 1px solid #e0e7e0; padding-top: 1rem; }
 .ui-form-actions .btn { min-width: 9rem; }
 .ui-form-errors { margin-bottom: 1rem; padding: .65rem 1rem; border-radius: .5rem; background: #fff2ef; }
@@ -118,12 +113,10 @@
   .ui-table :is(th, td) { padding: .55rem .4rem; font-size: .8rem; }
   .ui-address { font-size: .8rem; }
   .ui-status { padding-inline: .4rem; font-size: .75rem; }
-  .ui-form { display: grid; grid-template-columns: minmax(0, 1fr); padding: 1rem; gap: .8rem; }
+  .ui-form { padding: 1rem; gap: .8rem; }
+  .ui-form--filter { display: grid; grid-template-columns: minmax(0, 1fr); }
   .ui-form-actions .btn { width: 100%; }
 }
-
-.ui-form .form-group { margin-bottom: 0; }
-.content .ui-form .form-select { padding-right: 2.25rem; }
 
 .ui-form :is(.form-input, .form-select).form-input-error { border-color: #b91c1c; }
 .ui-panel { background: #fff; border: 1px solid #d8e1d9; border-radius: .875rem; padding: 1rem; }
@@ -142,7 +135,6 @@
   .ui-split { grid-template-columns: minmax(0, 1fr); }
 }
 
-.ui-form .form-label { font-weight: 650; }
 .content .ui-hint { margin: .3rem 0 0; font-size: .875rem; color: #496154; }
 .ui-links a { text-decoration: underline; text-underline-offset: .2em; }
 .home-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.5rem; align-items: center; }

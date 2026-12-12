@@ -11,6 +11,7 @@ require 'rspec/rails'
 require "capybara/rspec"
 require "selenium-webdriver"
 require_relative "support/chrome_storage_reset"
+require_relative "support/system_viewport"
 # Add additional requires below this line. Rails is not loaded until this point!
 
 # Requires supporting ruby files with custom matchers and macros, etc, in
@@ -40,6 +41,9 @@ end
 RSpec.configure do |config|
   config.include FactoryBot::Syntax::Methods
   config.include ActiveSupport::Testing::TimeHelpers
+
+  config.include SystemViewport, type: :system
+  config.after(type: :system) { reset_viewport }
 
   config.before(type: :system) do
     driven_by :selenium, using: :headless_chrome, screen_size: [ 1280, 900 ] do |options|
