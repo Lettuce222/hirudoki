@@ -33,6 +33,7 @@ Rails.application.configure do
   }
 
   # 確認メールの再送に失敗しても直前の登録リンクが使えるよう、配送エラーを伝えて送信日時の更新をロールバックする。
+  # 登録確認メールの送信処理 https://github.com/Lettuce222/hirudoki/blob/d978b96cd41aca948537755bd4fec3c5d6fe1390/app/models/registration_invitation.rb#L17-L26
   config.action_mailer.raise_delivery_errors = true
 
   config.action_mailer.smtp_settings = {
