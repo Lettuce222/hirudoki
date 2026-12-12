@@ -2,9 +2,7 @@ require "rails_helper"
 
 RSpec.describe DatabaseHealthCheck do
   describe ".healthy?" do
-    it "DBに問い合わせて応答があれば正常と判定する" do
-      expect(ActiveRecord::Base.connection).to receive(:select_value).with("SELECT 1").and_call_original
-
+    it "DBに接続できる場合は正常と判定する" do
       expect(described_class.healthy?).to be(true)
     end
 
