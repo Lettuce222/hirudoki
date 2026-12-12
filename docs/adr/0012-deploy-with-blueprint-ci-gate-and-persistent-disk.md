@@ -12,6 +12,7 @@
 
 - `render.yaml`を構成の正本とし、Singaporeにnative Ruby Web、PostgreSQL 18、1GBの画像Diskを作る。
 - Webは0.5c-512mb、DBは0.1c-256mb・1GB。作成画面の実料金を確認してから作成する。
+- プラン変更時にPumaのワーカー数が意図せず増えないよう、`WEB_CONCURRENCY` は1に固定する。増やす前にメモリ使用量、DB接続数、プロセス間の状態共有と競合制御を確認する。ワーカーが1つでも複数スレッドが同時に処理するため、書き込みの整合性は別途保証する。
 - mainのCIが成功した場合だけ自動デプロイする（checksPass）。初回作成時も対象commitのCI成功を確認する。
 - buildでは依存取得とassets:precompileのみ。pre-deployでDB migrationを行い、画像Diskには触らない。
 - 画像は実行中のインスタンスでActive Storageへアップロードし、`/opt/render/project/src/storage`へ保存する。
