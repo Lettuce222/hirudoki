@@ -8,6 +8,7 @@ require 'rspec/rails'
 require "capybara/rspec"
 require "selenium-webdriver"
 require_relative "support/chrome_storage_reset"
+require_relative "support/system_viewport"
 
 begin
   ActiveRecord::Migration.maintain_test_schema!
@@ -18,6 +19,9 @@ end
 RSpec.configure do |config|
   config.include FactoryBot::Syntax::Methods
   config.include ActiveSupport::Testing::TimeHelpers
+
+  config.include SystemViewport, type: :system
+  config.after(type: :system) { reset_viewport }
 
   config.before(type: :system) do
     driven_by :selenium, using: :headless_chrome, screen_size: [ 1280, 900 ] do |options|

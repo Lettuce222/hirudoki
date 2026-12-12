@@ -19,7 +19,7 @@ RSpec.describe "利用者のログインとログアウト", type: :system do
 
   [ [ "PC", 1280, 900 ], [ "スマートフォン", 390, 844 ] ].each do |device, width, height|
     it "#{device}で登録済みの利用者が再ログインし、ログアウト後はマイページを開けない" do
-      page.current_window.resize_to(width, height)
+      resize_viewport(width, height)
       visit root_path
       click_link "ひるどき"
       expect(page).to have_current_path(new_user_session_path)
