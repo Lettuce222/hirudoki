@@ -4,5 +4,4 @@ test:
 
 local:
   service: Disk
-  # 再デプロイ後も弁当の画像を残すため、本番ではRenderの永続ディスクを保存先にする。
   root: <%= ENV.fetch("ACTIVE_STORAGE_ROOT") { Rails.root.join("storage") } %>

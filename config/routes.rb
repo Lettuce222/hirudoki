@@ -22,6 +22,5 @@ Rails.application.routes.draw do
     resources :orders, only: %i[new create]
   end
 
-  # RenderがDBの接続障害も検知できるよう、アプリの起動に加えてDB接続を確認する。
   get "up" => "health#show", as: :rails_health_check
 end

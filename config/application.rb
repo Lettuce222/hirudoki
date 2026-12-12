@@ -21,7 +21,6 @@ module Hirudoki
     config.i18n.default_locale = :ja
     config.action_mailer.default_options = { from: ENV.fetch("MAIL_FROM", "ひるどき <registration@example.test>") }
 
-    # 本番でRuboCopがなくてもRailsを起動できるよう、独自のCopを自動読み込みから除外する。
     config.autoload_lib(ignore: %w[assets tasks rubocop])
 
     config.generators.system_tests = nil
