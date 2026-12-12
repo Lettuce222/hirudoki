@@ -17,7 +17,7 @@ class Admin::DeliveryAreasController < Admin::BaseController
     else
       render :form, status: :unprocessable_content
     end
-  rescue ActiveRecord::RecordNotUnique
+  rescue ActiveRecord::RecordNotUnique # rubocop:todo Hirudoki/ControllerActiveRecordRescue
     @delivery_area.errors.add(:postal_code, :taken)
     render :form, status: :unprocessable_content
   end
@@ -32,7 +32,7 @@ class Admin::DeliveryAreasController < Admin::BaseController
     else
       render :form, status: :unprocessable_content
     end
-  rescue ActiveRecord::RecordNotUnique
+  rescue ActiveRecord::RecordNotUnique # rubocop:todo Hirudoki/ControllerActiveRecordRescue
     @delivery_area.errors.add(:postal_code, :taken)
     render :form, status: :unprocessable_content
   end
@@ -44,7 +44,7 @@ class Admin::DeliveryAreasController < Admin::BaseController
       alert = @delivery_area.errors[:base].first || "配達エリアを削除できませんでした。"
       redirect_to admin_delivery_areas_path, alert:, status: :see_other
     end
-  rescue ActiveRecord::InvalidForeignKey
+  rescue ActiveRecord::InvalidForeignKey # rubocop:todo Hirudoki/ControllerActiveRecordRescue
     redirect_to admin_delivery_areas_path, alert: "配達エリアを削除できませんでした。注文履歴や定期注文設定を確認してください。", status: :see_other
   end
 

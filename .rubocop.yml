@@ -8,6 +8,7 @@ plugins:
 require:
   - ./lib/rubocop/cop/hirudoki/controller_setters
   - ./lib/rubocop/cop/hirudoki/always_negated_predicate
+  - ./lib/rubocop/cop/hirudoki/controller_active_record_rescue
   - ./lib/rubocop/cop/hirudoki/controller_base
   - ./lib/rubocop/cop/hirudoki/order_scope_name
   - ./lib/rubocop/cop/hirudoki/deterministic_spec_date
@@ -42,6 +43,12 @@ Hirudoki/AlwaysNegatedPredicate:
   Enabled: true
   Include:
     - app/**/*.rb
+
+Hirudoki/ControllerActiveRecordRescue:
+  Description: Handle Active Record errors in models except for RecordNotFound.
+  Enabled: true
+  Include:
+    - app/controllers/**/*.rb
 
 Hirudoki/ControllerBase:
   Description: Use one inheritance level per controller namespace.
