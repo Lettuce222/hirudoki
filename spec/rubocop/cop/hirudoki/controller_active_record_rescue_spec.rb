@@ -49,16 +49,27 @@ RSpec.describe RuboCop::Cop::Hirudoki::ControllerActiveRecordRescue, :config do
     RUBY
   end
 
-  it "レコードが見つからない場合のHTTP応答や他の例外処理を許可する" do
-    expect_no_offenses(<<~RUBY)
+  it "RecordNotFoundもrescue_fromとrescueの両方で指摘する" do
+    expect_offense(<<~RUBY)
       rescue_from ActiveRecord::RecordNotFound, with: :not_found
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Handle Active Record errors in the model.
+
+      def show
+        find_record
+      rescue ActiveRecord::RecordNotFound
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Handle Active Record errors in the model.
+        head :not_found
+      end
+    RUBY
+  end
+
+  it "他の名前空間の例外や型を指定しないrescueは指摘しない" do
+    expect_no_offenses(<<~RUBY)
       rescue_from Date::Error, with: :invalid
       rescue_from "Other::ActiveRecord::RecordInvalid", with: :invalid
 
       def show
         find_record
-      rescue ActiveRecord::RecordNotFound
-        head :not_found
       rescue
         raise
       end

@@ -45,7 +45,7 @@ Hirudoki/AlwaysNegatedPredicate:
     - app/**/*.rb
 
 Hirudoki/ControllerActiveRecordRescue:
-  Description: Handle Active Record errors in models except for RecordNotFound.
+  Description: Handle Active Record errors in models.
   Enabled: true
   Include:
     - app/controllers/**/*.rb

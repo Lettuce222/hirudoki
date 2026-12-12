@@ -27,7 +27,9 @@ rubocop-rspec 3.10系を開発・テスト依存として採用し、上記2つ�
 
 ### コントローラーでのActive Record例外の扱い（2026-12-12、[LET-63](https://linear.app/lettuce222/issue/LET-63)）
 
-DB制約違反の解釈や入力エラーへの変換はモデルが担当し、コントローラーは結果に応じてHTTP応答を選ぶ。`Hirudoki/ControllerActiveRecordRescue` は `app/controllers` の `rescue` と `rescue_from` で直接指定した `ActiveRecord::` の例外を指摘する。`rescue_from` では文字列指定も検出する。HTTP 404などの応答を選ぶ場合があるため、`ActiveRecord::RecordNotFound` は対象外とする。別名の定数や動的に決まる例外の型、処理の妥当性はレビューで確認する。
+DB制約違反の解釈や入力エラーへの変換はモデルが担当し、コントローラーは結果に応じてHTTP応答を選ぶ。`Hirudoki/ControllerActiveRecordRescue` は `app/controllers` の `rescue` と `rescue_from` で直接指定した `ActiveRecord::` の例外を指摘する。`rescue_from` では文字列指定も検出する。別名の定数や動的に決まる例外の型、処理の妥当性はレビューで確認する。
+
+`ActiveRecord::RecordNotFound` も検出する。通常の404応答はRailsに任せられる。登録リンクの失効など、業務上の理由でレコードが見つからない場合はモデルで判断する。コントローラーで例外を捕捉する必要がある場合は、理由を個別にレビューする。
 
 既存の処理は該当行の `# rubocop:todo Hirudoki/ControllerActiveRecordRescue` だけで一時許可する。ファイル全体を除外すると同じコントローラーでの新しい違反を見逃すため、処理をモデルへ移すたびにその行の指定も削除する。残件は `bin/rubocop --only Hirudoki/ControllerActiveRecordRescue --ignore-disable-comments app/controllers` で確認できる。
 

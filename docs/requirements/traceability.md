@@ -199,7 +199,7 @@ PDFの仕様から実装担当チケットを探し、期待する振る舞い�
 | F-030〜035・B-029〜030 | `spec/requests/admin/orders_spec.rb`、`spec/requests/admin/production_and_delivery_lists_spec.rb`、`spec/requests/admin/users_spec.rb`、`spec/system/admin/order_operations_spec.rb` | スマートフォン幅で、注文一覧と配達リストの非キャンセル注文、配達明細の弁当別個数と製造数が一致。確認用利用者の提供月の注文詳細を合算し、月別請求表示と一致 | 2026-11-26 / e41106b | [LET-41]・[LET-42]・[LET-43] |
 | F-006（評価表示）・F-016〜021 | 既存model specに注文変更・キャンセル・評価の検証がある。PDFを再照合し、利用者の履歴詳細と操作、献立詳細の評価集計への画面導線が不足していることを確認 | 確認用利用者のマイページでは注文履歴が1件表示され、詳細リンクや変更・キャンセル・評価の操作が見つからなかった。献立詳細の評価表示は固定の空表示。本番の再確認は画面実装後 | 2026-11-26 / e41106b | [LET-35]・[LET-36]・[LET-37] |
 | B-034・Q-004〜006 | `spec/demo_seed_spec.rb` を含む全RSpec 208件成功。空の開発DBに確認用シードを2回実行し、60献立、弁当8品、定期設定5件、2役割のアカウント、画像の読み戻しを確認 | 既存の確認用アカウントで両役割のログインに成功。確認時点の本番は和食の献立1件、有効な配達エリア1件、確認用利用者の定期設定0件。シードの投入と再確認はレビュー後 | 2026-11-26 / 本番 e41106b | [LET-44]・[LET-45]・[LET-46] |
-| Q-010・Q-011（例外処理の責務） | `spec/rubocop/cop/hirudoki/controller_active_record_rescue_spec.rb` の5例を含むCopの全47例が成功。旧HealthControllerは1件、モデルへの移動後は0件。既存6ファイルの16行を一時許可 | 静的解析のみ。本番での動作変更なし | 2026-12-12 | [LET-63](https://linear.app/lettuce222/issue/LET-63) |
+| Q-010・Q-011（例外処理の責務） | `spec/rubocop/cop/hirudoki/controller_active_record_rescue_spec.rb` の6例を含むCopの全48例が成功。旧HealthControllerは1件、モデルへの移動後は0件。`RecordNotFound` を含む19件を既存6ファイルの16行で一時許可 | 静的解析のみ。本番での動作変更なし | 2026-12-12 | [LET-63](https://linear.app/lettuce222/issue/LET-63) |
 
 ### 2026年11月26日の提出前確認
 

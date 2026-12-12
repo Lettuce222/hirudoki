@@ -23,10 +23,8 @@ module RuboCop
           elsif node.str_type?
             node.value.delete_prefix("::")
           end
-          return unless name&.start_with?("ActiveRecord::")
-          return if name == "ActiveRecord::RecordNotFound"
 
-          add_offense(node)
+          add_offense(node) if name&.start_with?("ActiveRecord::")
         end
       end
     end
