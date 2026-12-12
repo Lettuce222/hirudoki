@@ -23,7 +23,7 @@ RSpec.describe "利用者の献立閲覧", type: :system do
 
   [ [ "PC", 1280, 900 ], [ "スマートフォン", 390, 844 ] ].each do |device, width, height|
     it "#{device}でマイページから献立を探し、弁当詳細と評価欄を確認できる" do
-      page.current_window.resize_to(width, height)
+      resize_viewport(width, height)
       visit profile_path
       click_link "献立一覧"
       expect(page).to have_table("献立一覧")

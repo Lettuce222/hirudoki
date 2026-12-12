@@ -18,7 +18,7 @@ RSpec.describe "利用者の注文履歴と評価", type: :system do
   [ [ "PC", 1280, 900 ], [ "スマートフォン", 390, 844 ] ].each do |device, width, height|
     it "#{device}で定期注文の個数を変更し、キャンセルすると残数が戻る" do
       order = create(:order, user:, daily_menu: menu, delivery_area: area, recurring_order_setting: setting)
-      page.current_window.resize_to(width, height)
+      resize_viewport(width, height)
       visit profile_path
       click_link menu.bento.name, href: order_path(order)
       expect(page).to have_current_path(order_path(order))
@@ -72,7 +72,7 @@ RSpec.describe "利用者の注文履歴と評価", type: :system do
       earlier_order = create(:order, daily_menu: menu)
       earlier_order.received!
       earlier_order.create_review!(rating: 4, comment: "また注文したいです。")
-      page.current_window.resize_to(width, height)
+      resize_viewport(width, height)
       visit profile_path
       read_columns = <<~JS
         (() => {

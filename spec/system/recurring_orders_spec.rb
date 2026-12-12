@@ -16,7 +16,7 @@ RSpec.describe "定期注文の設定と生成", type: :system do
     it "#{device}で定期注文設定を保存し、生成件数とスキップ理由を確認できる" do
       travel_to(Time.zone.local(2028, 2, 28, 9)) do
         create(:daily_menu, served_on:)
-        page.current_window.resize_to(width, height)
+        resize_viewport(width, height)
         visit new_user_session_path
         fill_in "メールアドレス", with: user.email
         fill_in "パスワード", with: user.password

@@ -6,7 +6,7 @@ RSpec.describe "管理者ログイン", type: :system do
 
   [ [ "PC", 1280, 900 ], [ "スマートフォン", 390, 844 ] ].each do |device, width, height|
     it "#{device}で管理用URLからログインし、ログアウトすると管理者ログインに戻る" do
-      page.current_window.resize_to(width, height)
+      resize_viewport(width, height)
       visit "/admin"
       expect(page).to have_css("h1", text: "管理者ログイン")
       expect(page).to be_axe_clean.according_to(*accessibility_tags)

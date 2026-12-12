@@ -12,7 +12,7 @@ RSpec.describe "管理者の注文・日別リスト・請求額の確認", type
         create(:order, daily_menu: menu, user: create(:user, name: "太郎"))
         create(:order, daily_menu: menu, quantity: 2)
       end
-      page.current_window.resize_to(width, height)
+      resize_viewport(width, height)
       visit admin_root_path
       fill_in "メールアドレス", with: administrator.email
       fill_in "パスワード", with: administrator.password

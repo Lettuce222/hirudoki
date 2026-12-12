@@ -6,7 +6,7 @@ RSpec.describe "管理者の弁当・献立・配達エリア管理", type: :sys
 
   [ [ "PC", 1280, 900 ], [ "スマートフォン", 390, 844 ] ].each do |device, width, height|
     it "#{device}で弁当と献立を登録・編集し、パンくずから配達エリアを管理できる" do
-      page.current_window.resize_to(width, height)
+      resize_viewport(width, height)
       visit "/admin"
       fill_in "メールアドレス", with: administrator.email
       fill_in "パスワード", with: administrator.password

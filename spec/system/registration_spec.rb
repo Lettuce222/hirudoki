@@ -7,7 +7,7 @@ RSpec.describe "利用者登録", type: :system do
 
   viewports.each do |device, width, height|
     it "#{device}でトップから確認メールを経由して登録できる" do
-      page.current_window.resize_to(width, height)
+      resize_viewport(width, height)
       visit root_path
       click_link "利用者登録"
       expect(page).to be_axe_clean.according_to(*accessibility_tags)
