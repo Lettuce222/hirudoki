@@ -13,10 +13,10 @@ class RegistrationsController < ApplicationController
     reset_session
     sign_in(:user, @user)
     redirect_to profile_path, notice: "利用者登録が完了しました。", status: :see_other
-  rescue ActiveRecord::RecordInvalid => error
+  rescue ActiveRecord::RecordInvalid => error # rubocop:todo Hirudoki/ControllerActiveRecordRescue
     @user = error.record
     render :new, status: :unprocessable_content
-  rescue ActiveRecord::RecordNotFound, ActiveRecord::RecordNotUnique
+  rescue ActiveRecord::RecordNotFound, ActiveRecord::RecordNotUnique # rubocop:todo Hirudoki/ControllerActiveRecordRescue
     redirect_to_new_registration_invitation
   end
 

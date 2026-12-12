@@ -10,7 +10,7 @@ class RegistrationInvitationsController < ApplicationController
     invitation = RegistrationInvitation.deliver_to!(params[:email].to_s)
     session[:registration_email] = invitation.email
     redirect_to registration_invitation_path, status: :see_other
-  rescue ActiveRecord::RecordInvalid
+  rescue ActiveRecord::RecordInvalid # rubocop:todo Hirudoki/ControllerActiveRecordRescue
     @error = "有効なメールアドレスを入力してください。"
     render :new, status: :unprocessable_content
   rescue Net::SMTPError, SocketError, SystemCallError, Timeout::Error, OpenSSL::SSL::SSLError
