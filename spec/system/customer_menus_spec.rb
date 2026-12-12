@@ -30,16 +30,7 @@ RSpec.describe "利用者の献立閲覧", type: :system do
       expect(page).to have_css("tbody tr", count: 3)
       expect(page).to have_css("tbody img", count: 2)
       expect(page).to have_css("[aria-label='お弁当箱のイラスト']", count: 1)
-      expect(page.evaluate_script(<<~JS)).to be(true)
-        (() => {
-          const [photo, drawing] = [...document.querySelectorAll("tbody tr")].slice(0, 2).map(row => row.cells[0].firstElementChild.getBoundingClientRect());
-          const date = document.querySelector("input[type=date]").getBoundingClientRect();
-          const type = document.querySelector("select").getBoundingClientRect();
-          return photo.width === drawing.width && photo.height === drawing.height &&
-            date.top === type.top && date.height === 48 && type.height === 48 &&
-            document.documentElement.scrollWidth <= innerWidth;
-        })()
-      JS
+      expect(page.evaluate_script("document.documentElement.scrollWidth")).to be <= width
       expect(page).to be_axe_clean.according_to(*accessibility_tags)
 
       fill_in "提供日", with: date

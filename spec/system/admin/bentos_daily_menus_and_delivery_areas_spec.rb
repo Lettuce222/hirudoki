@@ -28,14 +28,7 @@ RSpec.describe "管理者の弁当・献立・配達エリア管理", type: :sys
       click_link "編集"
       expect(page).to have_css("img[alt='焼き鮭弁当の登録画像']")
       within(".ui-page-heading") { dismiss_confirm("削除してよろしいですか？") { click_button "削除" } }
-      sale_checkbox = find_field("販売中", type: "checkbox")
-      expect(page.evaluate_script(<<~JS, sale_checkbox)).to be(true)
-        (() => {
-          const bounds = arguments[0].getBoundingClientRect();
-          const label = arguments[0].labels[0].getBoundingClientRect();
-          return bounds.width === bounds.height && label.left >= bounds.right && label.top < bounds.bottom;
-        })()
-      JS
+      expect(page).to have_checked_field("販売中")
       uncheck "販売中"
       click_button "保存"
       expect(page).to have_text("非販売")

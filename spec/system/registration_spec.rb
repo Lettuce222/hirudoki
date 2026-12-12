@@ -17,6 +17,8 @@ RSpec.describe "利用者登録", type: :system do
       expect(page).to be_axe_clean.according_to(*accessibility_tags)
       url = Nokogiri::HTML(ActionMailer::Base.deliveries.last.html_part.body.decoded).at_css("a")["href"]
       visit URI(url).request_uri
+      hint_id = find_field("パスワード", exact: true)["aria-describedby"]
+      expect(page).to have_css("##{hint_id}", text: "半角英数字・記号で6〜72文字。空白は使えません。")
       expect(page).to be_axe_clean.according_to(*accessibility_tags)
       fill_in "氏名", with: "花子"
       fill_in "電話番号", with: "09012345678"
