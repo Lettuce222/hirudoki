@@ -36,10 +36,15 @@
           <nav class="site-user-nav" aria-label="利用者メニュー">
             <%= link_to "献立一覧", daily_menus_path, class: "btn btn-transparent site-order-link", aria: { current: ("page" if current_page?(daily_menus_path)) } %>
             <%= link_to "定期注文設定", recurring_order_settings_path, class: "btn btn-transparent site-order-link", aria: { current: ("page" if current_page?(recurring_order_settings_path)) } %>
-            <%= link_to profile_path, class: "site-profile-link", title: "マイページ" do %>
-              <span class="site-profile-icon" aria-hidden="true"></span>
-              <span class="visually-hidden">マイページ</span>
-            <% end %>
+            <button type="button" class="site-menu-button" popovertarget="user-menu">
+              <span class="site-menu-icon" aria-hidden="true"></span>
+              <span class="visually-hidden">アカウントメニュー</span>
+            </button>
+
+            <div id="user-menu" class="site-menu" popover>
+              <%= link_to "マイページ", profile_path %>
+              <%= button_to "ログアウト", destroy_user_session_path, method: :delete %>
+            </div>
           </nav>
         <% end %>
       <% end %>
