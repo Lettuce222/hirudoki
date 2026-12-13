@@ -52,3 +52,4 @@
 | [0027](0027-store-order-status-keys.md) | Accepted | 注文状態は enum のキーを保存し、表示名は I18n で管理する |
 | [0028](0028-daily-menu-sales-and-order-validation.md) | Accepted | 献立の一覧掲載条件と注文確定時の検証を分ける |
 | [0029](0029-organize-specs-by-behavior.md) | Accepted | 一つの振る舞いをどの層で検証するか決める |
+| [0030](0030-bento-details-and-reviews.md) | Accepted | 弁当ごとに詳細と評価を表示し、注文ごとに評価を受け付ける |

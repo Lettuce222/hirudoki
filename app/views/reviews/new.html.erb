@@ -1,11 +1,7 @@
 <% navigation = render "shared/breadcrumbs", items: [ [ "マイページ", profile_path ], [ "注文詳細", order_path(@order) ], [ "評価投稿" ] ] %>
 <%= render layout: "shared/page", locals: { title: "評価投稿", navigation: } do %>
-  <div class="ui-split review-layout">
-    <section class="ui-panel review-menu">
-      <%= render "daily_menus/photo", bento: @menu.bento %>
-      <%= render "daily_menus/information", menu: @menu, remaining: @menu.remaining_quantity, show_name: true %>
-    </section>
-    <div class="review-input">
+  <div class="ui-split">
+    <div>
       <%= render "shared/form_errors", record: @review %>
       <% if @order.reviewable? %>
         <%= form_with model: @review, url: order_review_path(@order), class: "ui-form" do |form| %>
@@ -15,8 +11,11 @@
         <% end %>
       <% end %>
     </div>
-    <section class="ui-panel review-existing">
-      <%= render "daily_menus/reviews", menu: @menu, reviews: @reviews %>
+    <% menu = @order.daily_menu %>
+    <section class="ui-panel review-menu">
+      <h2><%= menu.bento.name %></h2>
+      <p><%= menu.served_on %> 提供</p>
+      <%= render "bentos/photo", bento: menu.bento %>
     </section>
   </div>
 <% end %>

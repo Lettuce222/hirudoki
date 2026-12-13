@@ -18,7 +18,8 @@ Rails.application.routes.draw do
     resource :cancellation, only: :create, controller: "order_cancellations"
     resource :review, only: %i[new create]
   end
-  resources :daily_menus, only: %i[index show] do
+  resources :bentos, only: :show
+  resources :daily_menus, only: :index do
     resources :orders, only: %i[new create]
   end
 

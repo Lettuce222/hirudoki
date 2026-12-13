@@ -10,11 +10,6 @@ RSpec.describe DailyMenusController, type: :request do
       get daily_menus_path
       expect(response).to redirect_to(root_path)
     end
-
-    it "献立の詳細を開くとトップに戻る" do
-      get daily_menu_path(create(:daily_menu))
-      expect(response).to redirect_to(root_path)
-    end
   end
 
   context "利用者としてログイン済みの場合" do
@@ -44,26 +39,25 @@ RSpec.describe DailyMenusController, type: :request do
       expect(response.body).not_to include("パスタ弁当", "さば弁当")
     end
 
-    it "受付開始前の献立は提供日と弁当タイプを指定しても一覧に出ず、詳細も開けない" do
+    it "受付開始前の献立は提供日と弁当タイプを指定しても一覧に出ない" do
       menu = create(:daily_menu, served_on: Date.new(2028, 3, 15), bento: create(:bento, bento_type: "和食"))
 
       get daily_menus_path(served_on: menu.served_on, bento_type: "和食")
       expect(response.body).to include("全0件", "条件に合う献立はありません。")
       expect(response.body).not_to include(menu.bento.name)
-
-      get daily_menu_path(menu)
-      expect(response).to have_http_status(:not_found)
     end
 
-    it "当日分の献立詳細は午前10時に受付を終了すると開けなくなる" do
-      menu = create(:daily_menu, served_on: Date.new(2028, 2, 29))
+    it "同じ弁当は共通の詳細と提供日ごとの注文手続きにリンクする" do
+      first = create(:daily_menu, served_on: Date.new(2028, 2, 29))
+      second = create(:daily_menu, bento: first.bento, served_on: first.served_on.tomorrow)
+      get daily_menus_path
 
-      get daily_menu_path(menu)
-      expect(response).to have_http_status(:ok)
-
-      travel 1.hour
-      get daily_menu_path(menu)
-      expect(response).to have_http_status(:not_found)
+      document = Capybara.string(response.body)
+      expect(document).to have_link(first.bento.name, href: bento_path(first.bento), count: 2)
+      [ first, second ].each do |menu|
+        row = document.find("tbody tr", text: menu.served_on.iso8601)
+        expect(row).to have_link("注文手続き", href: new_daily_menu_order_path(menu))
+      end
     end
 
     context "受付期間内の献立が20件を超える場合" do
@@ -95,6 +89,7 @@ RSpec.describe DailyMenusController, type: :request do
         document = Capybara.string(response.body)
         expect(document).to have_css("tbody tr", count: 1)
         expect(document).to have_text((first_day + 14).iso8601)
+        expect(document).to have_link(salmon.name, href: bento_path(salmon, page: 2))
         expect(document).to have_no_link("次へ")
       end
     end
@@ -115,15 +110,13 @@ RSpec.describe DailyMenusController, type: :request do
       expect(Capybara.string(response.body)).to have_css("tbody td", text: "1個", exact_text: true)
     end
 
-    it "販売を停止した弁当は一覧に出ず、詳細のURLからも閲覧できない" do
+    it "販売を停止した弁当は一覧に出ない" do
       bento = create(:bento, name: "非販売のお弁当", on_sale: false)
-      menu = create(:daily_menu, bento:, served_on: Date.new(2028, 2, 29))
+      create(:daily_menu, bento:, served_on: Date.new(2028, 2, 29))
 
       get daily_menus_path
       expect(response).to have_http_status(:ok)
       expect(response.body).not_to include(bento.name)
-      get daily_menu_path(menu)
-      expect(response).to have_http_status(:not_found)
     end
   end
 end

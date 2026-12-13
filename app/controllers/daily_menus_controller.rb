@@ -12,12 +12,6 @@ class DailyMenusController < ApplicationController
     @ordered_by_menu = Order.not_cancelled.where(daily_menu_id: @menus.map(&:id)).group(:daily_menu_id).sum(:quantity)
   end
 
-  def show
-    @filters = filter_params
-    @menu = DailyMenu.on_sale.find(params[:id])
-    @reviews = @menu.reviews.desc_by_created_at
-  end
-
   private
 
   def filter_params

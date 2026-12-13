@@ -1,0 +1,14 @@
+<% parent = @order ? [ "注文詳細", order_path(@order) ] : [ "献立一覧", daily_menus_path(@filters.to_h) ] %>
+<% navigation = render "shared/breadcrumbs", items: [ parent, [ @bento.name ] ] %>
+<%= render layout: "shared/page", locals: { title: @bento.name, navigation: } do %>
+  <div class="menu-detail">
+    <%= render "photo", bento: @bento %>
+    <div class="ui-panel">
+      <p><%= @bento.bento_type %>　<strong><%= @bento.price %>円（税抜）</strong></p>
+      <% if @bento.description.present? %>
+        <p><%= @bento.description %></p>
+      <% end %>
+      <%= render "reviews", bento: @bento, reviews: @reviews %>
+    </div>
+  </div>
+<% end %>

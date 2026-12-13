@@ -39,7 +39,7 @@ RSpec.describe "利用者の献立閲覧", type: :system do
       expect(page).to be_axe_clean.according_to(*accessibility_tags)
     end
 
-    it "#{device}で献立の詳細と評価欄を確認して一覧に戻ると、提供日と弁当タイプの絞り込みが残る" do
+    it "#{device}で弁当詳細と評価欄を確認して一覧に戻ると、提供日と弁当タイプの絞り込みが残る" do
       resize_viewport(width, height)
       visit daily_menus_path
       fill_in "提供日", with: date
@@ -49,7 +49,9 @@ RSpec.describe "利用者の献立閲覧", type: :system do
       within("tbody") { click_link "焼き鮭のり弁当" }
       expect(page).to have_text("焼き鮭と玉子焼きです。")
       expect(page).to have_text("650円（税抜）")
-      expect(page).to have_text("残り19個")
+      expect(page).to have_current_path(bento_path(salmon), ignore_query: true)
+      expect(page).to have_no_text("残り")
+      expect(page).to have_no_link("注文手続き")
       expect(page).to have_text("まだ評価はありません。")
       expect(page).to be_axe_clean.according_to(*accessibility_tags)
       within("nav[aria-label='パンくず']") { click_link "献立一覧" }

@@ -27,7 +27,7 @@ PDFの仕様から実装担当チケットを探し、期待する振る舞い�
 | F-003 | p.3 / 1-0 | 管理者はシードで用意し、画面から作成しない | シード管理者でログインでき、管理者登録画面がない | [LET-28]・[LET-44] |
 | F-004 | p.3 / 1-1 | 献立を提供日・弁当タイプで絞り込み | 各条件・組み合わせを指定し、条件に一致する献立だけ表示される | [LET-31]・[LET-60] |
 | F-005 | p.3 / 1-1 | 一覧に弁当名・タイプ・価格・画像・残数 | 献立一覧で5項目を確認でき、注文後の残数も整合する | [LET-31]・[LET-34]・[LET-60] |
-| F-006 | p.3 / 1-1 | 詳細に弁当名・説明・タイプ・税抜価格・画像1枚・平均評価・評価一覧 | 詳細の全項目を確認し、投稿後に評価と平均値が反映される | [LET-31]・[LET-37] |
+| F-006 | p.3 / 1-1 | 詳細に弁当名・説明・タイプ・税抜価格・画像1枚・平均評価・評価一覧 | 弁当詳細の全項目を確認し、同じ弁当の評価と平均値が提供日をまたいで反映される | [LET-31]・[LET-37]・[LET-70] |
 | F-007 | p.3 / 1-2 | 提供日・弁当・1〜3個・エリア・住所で注文 | 有効な入力で注文し、指定した内容が注文詳細に表示される | [LET-33]・[LET-34]・[LET-60] |
 | F-008 | p.3 / 1-2 | 有効な配達エリアだけ選択可能 | 無効エリアは選択肢に出ず、不正な値の送信も拒否される | [LET-33]・[LET-34] |
 | F-009 | p.3 / 1-2 | 住所とエリアは作成日時が最新の注文から初期表示、状態不問。履歴なしは空欄 | 初回は両方空欄。キャンセル済みを含む最新注文のエリア・住所が次回フォームに入る | [LET-33] |
@@ -42,7 +42,7 @@ PDFの仕様から実装担当チケットを探し、期待する振る舞い�
 | F-018 | p.4 / 1-4 | 締切前の個数変更・キャンセル | 締切前は成功し、締切後は拒否（境界時刻はB-001参照） | [LET-36] |
 | F-019 | p.4 / 1-4 | 変更前個数を戻して残数を判定し、同日上限も守る | 残数0でも現在の注文枠を使った変更を正しく判定。変更後の残数・同日合計を確認 | [LET-36] |
 | F-020 | p.4 / 1-4 | 変更時は注文時単価・割引単価で合計を再計算 | 注文後に価格を変えてから数量変更しても、注文時単価・割引が使われる | [LET-32]・[LET-36] |
-| F-021 | p.4 / 1-4 | 受取済み注文に5段階評価＋コメントを1回だけ投稿 | 受取済みで投稿成功。未受取・キャンセル済みと二度目の投稿は拒否 | [LET-37]・[LET-41] |
+| F-021 | p.4 / 1-4 | 受取済み注文に5段階評価＋コメントを1回だけ投稿 | 受取済みで投稿成功。未受取・キャンセル済みと二度目の投稿は拒否 | [LET-37]・[LET-41]・[LET-70] |
 
 ## 管理者向け機能
 
@@ -116,7 +116,7 @@ PDFの仕様から実装担当チケットを探し、期待する振る舞い�
 | D-006 | p.9 / 日別献立 | 提供日date必須、弁当参照必須、上限integer必須/0以上、提供日×弁当一意。同日同タイプも一意。残数カラムなし | schema・model specで制約。残数が注文から算出されることを確認。同タイプ一意はDB/アプリのどちらでも可 | [LET-29]・[LET-30]・[LET-34] |
 | D-007 | p.9 / 注文 | 利用者・献立・エリア参照必須、個数integer必須/1〜3、住所string必須、単価/割引単価/税込合計integer必須、状態string必須/既定注文済/3種、生成元設定はNULL可 | 状態は `ordered`（既定）・`received`・`cancelled` を保存。提供日/弁当は献立から辿る。手動の生成元はNULL、定期は設定参照あり | [LET-32]・[LET-39]・[LET-41]・[LET-69] |
 | D-008 | p.10 / 定期注文設定 | 利用者参照必須、曜日integer必須/月〜金、タイプstring必須/4種、個数integer必須/1〜3、エリア参照/住所string必須、有効boolean必須/既定true、利用者×曜日一意 | schema・model specで必須/列挙/範囲/一意を照合。個別弁当参照に置き換えない | [LET-38] |
-| D-009 | p.10 / 評価 | 注文参照必須/一意、評価integer必須/1〜5、コメントtext | schema・model specで二重投稿・0/6点を拒否。受取済み条件を確認 | [LET-37] |
+| D-009 | p.10 / 評価 | 注文参照必須/一意、評価integer必須/1〜5、コメントtext | schema・model specで二重投稿・0/6点を拒否。受取済み条件を確認 | [LET-37]・[LET-70] |
 
 ## 品質・提出・運用
 
@@ -179,7 +179,8 @@ PDFの仕様から実装担当チケットを探し、期待する振る舞い�
 | Q-003・Q-011（pre-deploy） | `bin/render-pre-deploy.sh` の `bash -n` が成功。テスト用の `bin/rails` で `db:migrate` の呼び出しと終了コード0・42の引き継ぎを確認 | Renderに一時フラグの登録なし。通常デプロイはマージ後に確認 | 2026-12-12 / 本番反映前 | [LET-53](https://linear.app/lettuce222/issue/LET-53) |
 | Q-008・Q-009（ホームのアクセシビリティ） | `spec/system/home_spec.rb`でPC・モバイルにaxeを実行。言語未指定で両方失敗し、修正後はChrome 158で全20例成功 | 本番反映前 | 2026-11-19 / ローカル | [LET-25の検証記録](https://linear.app/lettuce222/issue/LET-25#comment-d61b2737-2aef-4e32-962a-f5191b629164) |
 | F-001・F-002（一意性）・D-002 | spec/models/registration_invitation_spec.rb、spec/requests/registration_invitations_spec.rb、spec/requests/registrations_spec.rb、spec/system/registration_spec.rb。確認メール経由の登録、旧URLの失効、必須項目の修正、登録直後のセッションを確認 | 本人が迷惑メールフォルダで確認メールを受信し、リンクから登録を完了してマイページを表示 | 2026-11-19 / 448b26a | [LET-26の本番確認](https://linear.app/lettuce222/issue/LET-26#comment-702ab9df-3c6e-4774-bcf4-11719155450c) |
-| F-004〜005・F-007・F-023・B-001〜002・B-024・Q-008 | `spec/models/daily_menu_spec.rb`、`spec/requests/daily_menus_spec.rb`、`spec/requests/orders_spec.rb`、`spec/system/customer_menus_spec.rb`、`spec/system/manual_orders_spec.rb` で日本時間の受付開始と締切、絞り込み、ページ送り、売り切れ、販売停止後の注文拒否と一覧への復帰を確認。`spec/requests/reviews_spec.rb` で締切後の評価投稿を確認。受付終了後の注文詳細から評価を閲覧するリンクは [LET-70](https://linear.app/lettuce222/issue/LET-70) で修正予定。PC・スマートフォンを含む全RSpec 269件成功 | 本番未反映・未確認 | 2026-12-13 / [PR #73](https://github.com/Lettuce222/hirudoki/pull/73) | [LET-60] |
+| F-004〜005・F-007・F-023・B-001〜002・B-024・Q-008 | `spec/models/daily_menu_spec.rb`、`spec/requests/daily_menus_spec.rb`、`spec/requests/orders_spec.rb`、`spec/system/customer_menus_spec.rb`、`spec/system/manual_orders_spec.rb` で日本時間の受付開始と締切、絞り込み、ページ送り、売り切れ、販売停止後の注文拒否と一覧への復帰を確認。`spec/requests/reviews_spec.rb` で締切後の評価投稿を確認。受付終了後の評価閲覧は [LET-70] に記録。PC・スマートフォンを含む全RSpec 269件成功 | 本番未反映・未確認 | 2026-12-13 / [PR #73](https://github.com/Lettuce222/hirudoki/pull/73) | [LET-60] |
+| F-006・F-021・D-009・Q-008 | `spec/models/bento_spec.rb` で提供日ごとの投稿数が異なる場合の平均と同名の別商品の除外を確認した。`spec/routing/daily_menus_spec.rb`、`spec/requests/daily_menus_spec.rb`、`spec/requests/bentos_spec.rb` で旧URLの廃止、注文先、一覧への復帰、評価の表示順を確認した。`spec/requests/reviews_spec.rb`、`spec/system/customer_menus_spec.rb`、`spec/system/customer_order_history_spec.rb` で本人の受取済み注文への1回限りの投稿と、締切後の評価閲覧、次回提供分への反映を確認した。PCとスマートフォンを含むRSpec全315件が成功した。 | 本番未反映・未確認 | 2026-12-13 / ローカル | [LET-70] |
 | F-001・F-002・Q-008（トップページの利用者登録とログイン） | `spec/requests/home_spec.rb`、`spec/system/home_spec.rb`、`spec/system/registration_spec.rb`、`spec/system/customer_menus_spec.rb`、`spec/system/customer_order_history_spec.rb`、`spec/system/manual_orders_spec.rb`、`spec/system/recurring_orders_spec.rb` の21件を含む全RSpec 259件成功。幅320・390・640・641・720・721・768・1280pxで横はみ出しなし。640px以下で主要ボタンが本文幅に広がり、720px以下で縦に並ぶ。幅390・1280pxで両入力画面への遷移を確認 | 本番反映前 | 2026-12-13 / ローカル | [LET-67] |
 | F-001・F-002・Q-008（ログイン画面からの利用者登録） | `spec/system/registration_spec.rb`、`spec/system/user_sessions_spec.rb`、`spec/system/admin_sessions_spec.rb` の10件成功。PCとスマートフォンでログイン画面から登録用メールアドレスの入力画面に移動できることを確認。幅320・390・640・641・1280pxで横はみ出しがなく、ログインボタンの次にTabキーで「利用者登録」に移動できることも確認 | 本番反映前 | 2026-12-13 / ローカル | [LET-57] |
 | F-001・Q-008（入力フォームの縦一列表示） | `spec/system/registration_spec.rb`、`spec/system/recurring_orders_spec.rb`、`spec/system/customer_menus_spec.rb`、`spec/system/customer_order_history_spec.rb`、`spec/system/admin/bentos_daily_menus_and_delivery_areas_spec.rb` を含む全RSpec 243件成功。16画面と利用者登録の入力エラー時の表示を幅390・640・641・1280pxで確認し、横はみ出しなし | 本番反映前 | 2026-12-12 / ローカル | [LET-58] |
@@ -333,3 +334,4 @@ PDFの仕様から実装担当チケットを探し、期待する振る舞い�
 [LET-67]: https://linear.app/lettuce222/issue/LET-67
 [LET-68]: https://linear.app/lettuce222/issue/LET-68
 [LET-69]: https://linear.app/lettuce222/issue/LET-69
+[LET-70]: https://linear.app/lettuce222/issue/LET-70
