@@ -41,7 +41,7 @@ RSpec.describe DailyMenusController, type: :request do
       expect(response.body).not_to include("パスタ弁当", "さば弁当")
     end
 
-    it "受付期間外の日付と弁当タイプを指定しても一覧は空になり、販売中の弁当の詳細は開ける" do
+    it "受付開始前の献立は提供日と弁当タイプを指定しても一覧に出ず、詳細も開けない" do
       menu = create(:daily_menu, served_on: Date.new(2028, 3, 15), bento: create(:bento, bento_type: "和食"))
 
       get daily_menus_path(served_on: menu.served_on, bento_type: "和食")
@@ -49,8 +49,18 @@ RSpec.describe DailyMenusController, type: :request do
       expect(response.body).not_to include(menu.bento.name)
 
       get daily_menu_path(menu)
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "当日分の献立詳細は午前10時に受付を終了すると開けなくなる" do
+      menu = create(:daily_menu, served_on: Date.new(2028, 2, 29))
+
+      get daily_menu_path(menu)
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("注文の受付期間外です")
+
+      travel 1.hour
+      get daily_menu_path(menu)
+      expect(response).to have_http_status(:not_found)
     end
 
     context "受付期間内の献立が20件を超える場合" do

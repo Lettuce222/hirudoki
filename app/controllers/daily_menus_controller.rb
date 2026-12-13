@@ -14,7 +14,7 @@ class DailyMenusController < ApplicationController
 
   def show
     @filters = filter_params
-    @menu = DailyMenu.with_on_sale_bento.find(params[:id])
+    @menu = DailyMenu.on_sale.find(params[:id])
     @reviews = @menu.reviews.desc_by_created_at
   end
 

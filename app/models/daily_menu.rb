@@ -7,8 +7,7 @@ class DailyMenu < ApplicationRecord
 
   scope :with_bento_type, ->(bento_type) { joins(:bento).where(bentos: { bento_type: }) }
 
-  scope :with_on_sale_bento, -> { joins(:bento).where(bentos: { on_sale: true }) }
-  scope :on_sale, -> { with_on_sale_bento.where(served_on: order_window) }
+  scope :on_sale, -> { joins(:bento).where(bentos: { on_sale: true }, served_on: order_window) }
   scope :in_display_order, -> { joins(:bento).order(:served_on, "bentos.display_order", :id) }
   scope :filtered_by, ->(served_on: nil, bento_type: nil) {
     menus = all
