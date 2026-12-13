@@ -54,3 +54,4 @@
 | [0029](0029-organize-specs-by-behavior.md) | Accepted | 一つの振る舞いをどの層で検証するか決める |
 | [0030](0030-bento-details-and-reviews.md) | Accepted | 弁当ごとに詳細と評価を表示し、注文ごとに評価を受け付ける |
 | [0031](0031-controller-resource-concerns.md) | Accepted | 利用者側は ApplicationController を直接継承し、親リソースの取得に Concern を使う |
+| [0032](0032-use-devise-for-login-redirects.md) | Accepted | 利用者と管理者の認証とログイン後の転送に Devise を使う |

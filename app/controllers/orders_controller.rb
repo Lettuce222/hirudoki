@@ -1,6 +1,5 @@
 class OrdersController < ApplicationController
   before_action :no_store
-  before_action :require_user
   before_action :set_order
 
   def show; end

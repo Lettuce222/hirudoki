@@ -1,4 +1,6 @@
 class RegistrationInvitationsController < ApplicationController
+  skip_before_action :authenticate_user!
+
   rate_limit to: 12, within: 1.hour, only: :create, with: -> {
     @error = "しばらく時間をおいてから、もう一度お試しください。"
     render :new, status: :too_many_requests

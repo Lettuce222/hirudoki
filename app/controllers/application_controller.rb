@@ -5,6 +5,8 @@ class ApplicationController < ActionController::Base
 
   stale_when_importmap_changes
 
+  before_action :authenticate_user!
+
   private
 
   def paginate(records, filters: {})
@@ -14,9 +16,5 @@ class ApplicationController < ActionController::Base
 
   def pagination_params
     params.permit(:page)
-  end
-
-  def require_user
-    redirect_to root_path unless user_signed_in?
   end
 end

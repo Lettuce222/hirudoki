@@ -1,7 +1,7 @@
 class Admin::SessionsController < Devise::SessionsController
   private
 
-  def after_sign_in_path_for(_administrator)
+  def signed_in_root_path(_administrator)
     admin_root_path
   end
 

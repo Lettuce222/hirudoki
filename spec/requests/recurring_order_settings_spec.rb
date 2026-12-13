@@ -14,14 +14,14 @@ RSpec.describe RecurringOrderSettingsController, type: :request do
     it "定期注文設定の一覧を表示できない" do
       get recurring_order_settings_path
 
-      expect(response).to redirect_to(root_path)
+      expect(response).to redirect_to(new_user_session_path)
     end
 
     it "定期注文設定を登録できない" do
       expect do
         post recurring_order_settings_path, params: { recurring_order_setting: settings }
       end.not_to change(RecurringOrderSetting, :count)
-      expect(response).to redirect_to(root_path)
+      expect(response).to redirect_to(new_user_session_path)
     end
   end
 

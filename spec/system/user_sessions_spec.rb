@@ -30,7 +30,18 @@ RSpec.describe "利用者のログインとログアウト", type: :system do
       expect(page).to have_current_path(root_path)
 
       visit profile_path
-      expect(page).to have_current_path(root_path)
+      expect(page).to have_current_path(new_user_session_path)
+    end
+
+    it "#{device}で未ログイン時に開こうとしたマイページにログイン後に戻る" do
+      resize_viewport(width, height)
+      visit profile_path
+      expect(page).to have_current_path(new_user_session_path)
+      expect(page).to have_css("[role='alert']", text: "ログインしてください。")
+
+      submit_login(user.password)
+      expect(page).to have_current_path(profile_path)
+      expect(page).to have_text(user.name)
     end
 
     it "#{device}でパスワードを間違えても、正しいパスワードで再試行できる" do

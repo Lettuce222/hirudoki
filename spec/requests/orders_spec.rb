@@ -11,7 +11,7 @@ RSpec.describe OrdersController, type: :request do
   context "未ログインの場合" do
     it "注文詳細を開けない" do
       get order_path(order)
-      expect(response).to redirect_to(root_path)
+      expect(response).to redirect_to(new_user_session_path)
     end
   end
 

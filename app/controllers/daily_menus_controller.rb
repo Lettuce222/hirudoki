@@ -1,6 +1,4 @@
 class DailyMenusController < ApplicationController
-  before_action :require_user
-
   def index
     @filters = filter_params
     entries = DailyMenu.on_sale
