@@ -33,14 +33,6 @@ class Order < ApplicationRecord
     subtotal + (subtotal * TAX_RATE).floor
   end
 
-  def self.status_i18n(status)
-    I18n.t!("orders.statuses.#{status}")
-  end
-
-  def status_i18n
-    self.class.status_i18n(status)
-  end
-
   def confirm
     return false unless new_record?
 
