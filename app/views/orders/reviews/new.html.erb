@@ -11,11 +11,11 @@
         <% end %>
       <% end %>
     </div>
-    <% menu = @order.daily_menu %>
+    <% daily_menu = @order.daily_menu %>
     <section class="ui-panel review-menu">
-      <h2><%= menu.bento.name %></h2>
-      <p><%= menu.served_on %> 提供</p>
-      <%= render "bentos/photo", bento: menu.bento %>
+      <h2><%= daily_menu.bento.name %></h2>
+      <p><%= daily_menu.served_on %> 提供</p>
+      <%= render "bentos/photo", bento: daily_menu.bento %>
     </section>
   </div>
 <% end %>

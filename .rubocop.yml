@@ -1,6 +1,7 @@
 inherit_gem: { rubocop-rails-omakase: rubocop.yml }
 
 plugins:
+  - rubocop-erb
   - rubocop-rspec
   - rubocop-factory_bot
 
@@ -12,6 +13,7 @@ require:
   - ./lib/rubocop/cop/hirudoki/order_scope_name
   - ./lib/rubocop/cop/hirudoki/deterministic_spec_date
   - ./lib/rubocop/cop/hirudoki/model_factory
+  - ./lib/rubocop/cop/hirudoki/model_variable_name
   - ./lib/rubocop/cop/hirudoki/request_spec_controller
   - ./lib/rubocop/cop/hirudoki/restful_actions
   - ./lib/rubocop/cop/hirudoki/spec_described_class
@@ -71,6 +73,17 @@ Hirudoki/ModelFactory:
     - User
   Include:
     - spec/**/*_spec.rb
+
+Hirudoki/ModelVariableName:
+  Description: Use full model names in variables, arguments and named RSpec helpers.
+  Enabled: true
+  Include:
+    - app/**/*.rb
+    - app/views/**/*.erb
+    - db/seeds.rb
+    - db/seeds/**/*.rb
+    - lib/**/*.rb
+    - spec/**/*.rb
 
 Hirudoki/RequestSpecController:
   Description: Match request spec paths to controllers and require named route helpers.

@@ -38,6 +38,7 @@ end
 group :lint, optional: true do
   # カスタム Cop などの spec でも RuboCop 本体を使うため、テストにも含める。
   gem "rubocop", group: :test, require: false
+  gem "rubocop-erb", require: false
   gem "rubocop-factory_bot"
   gem "rubocop-rails-omakase"
   gem "rubocop-rspec"

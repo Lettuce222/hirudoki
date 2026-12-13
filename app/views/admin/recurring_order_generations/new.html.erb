@@ -1,21 +1,21 @@
 <%= render layout: "admin/shared/page", locals: { title: "定期注文生成" } do %>
-  <%= render "shared/form_errors", record: @generation %>
-  <%= form_with model: @generation, url: admin_recurring_order_generations_path, class: "ui-form ui-form--filter", data: { turbo: false } do |form| %>
+  <%= render "shared/form_errors", record: @recurring_order_generation %>
+  <%= form_with model: @recurring_order_generation, url: admin_recurring_order_generations_path, class: "ui-form ui-form--filter", data: { turbo: false } do |form| %>
     <%= form.date_field :served_on, min: Date.current, max: Date.current + 14, required: true %>
     <div class="ui-form-actions"><%= form.submit "定期注文生成" %></div>
   <% end %>
   <% if @generated %>
     <h2>生成結果</h2>
-    <p><%= @generation.served_on.iso8601 %> 提供</p>
-    <p role="status">生成 <%= @generation.orders.size %>件・スキップ <%= @generation.skips.size %>件</p>
-    <% if @generation.skips.any? %>
+    <p><%= @recurring_order_generation.served_on.iso8601 %> 提供</p>
+    <p role="status">生成 <%= @recurring_order_generation.orders.size %>件・スキップ <%= @recurring_order_generation.skips.size %>件</p>
+    <% if @recurring_order_generation.skips.any? %>
       <%= render layout: "shared/table", locals: { label: "スキップした定期注文", columns: [ "利用者", "理由" ] } do %>
-        <% @generation.skips.each do |skip| %>
+        <% @recurring_order_generation.skips.each do |skip| %>
           <tr><td><%= skip.user_name %></td><td><%= skip.reason %></td></tr>
         <% end %>
       <% end %>
     <% end %>
-    <% if @generation.orders.any? %>
+    <% if @recurring_order_generation.orders.any? %>
       <p class="ui-links"><%= link_to "注文一覧", admin_orders_path %></p>
     <% end %>
   <% end %>

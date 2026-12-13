@@ -4,9 +4,9 @@ RSpec.describe OrdersController, type: :request do
   include Devise::Test::IntegrationHelpers
 
   let(:user) { create(:user) }
-  let(:menu) { create(:daily_menu, served_on: Date.new(2028, 2, 29)) }
-  let(:order) { travel_to(Time.zone.local(2028, 2, 29, 9)) { create(:order, daily_menu: menu, user:) } }
-  let(:other_order) { travel_to(Time.zone.local(2028, 2, 29, 9)) { create(:order, daily_menu: menu) } }
+  let(:daily_menu) { create(:daily_menu, served_on: Date.new(2028, 2, 29)) }
+  let(:order) { travel_to(Time.zone.local(2028, 2, 29, 9)) { create(:order, daily_menu:, user:) } }
+  let(:other_order) { travel_to(Time.zone.local(2028, 2, 29, 9)) { create(:order, daily_menu:) } }
 
   context "未ログインの場合" do
     it "注文詳細を開けない" do
@@ -40,7 +40,7 @@ RSpec.describe OrdersController, type: :request do
 
     it "締切前は個数だけを変更し、保存済みの単価で再計算する" do
       started_order = order
-      menu.bento.update!(price: 750)
+      daily_menu.bento.update!(price: 750)
 
       travel_to(Time.zone.local(2028, 2, 29, 9, 59, 59)) do
         patch order_path(started_order), params: { order: { quantity: 2, delivery_address: "別の住所", unit_price: 750 } }

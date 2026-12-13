@@ -26,6 +26,25 @@ RSpec.describe RuboCop::Cop::Hirudoki::ControllerSetters, :config do
     RUBY
   end
 
+  it "メソッドと変数が一致していてもモデル名の省略を検出する" do
+    expect_offense(<<~RUBY)
+      def set_menu
+          ^^^^^^^^ Use set_daily_menu and @daily_menu.
+        @menu = DailyMenu.find(params.expect(:daily_menu_id))
+      end
+
+      def set_areas
+          ^^^^^^^^^ Use set_delivery_areas and @delivery_areas.
+        @areas = DeliveryArea.active.asc_by_postal_code
+      end
+
+      def set_setting
+          ^^^^^^^^^^^ Use set_recurring_order_setting and @recurring_order_setting.
+        @setting = current_user.recurring_order_settings.find(params.expect(:id))
+      end
+    RUBY
+  end
+
   it "コールバックの名前がset_で始まらない場合を検出する" do
     expect_offense(<<~RUBY)
       class OrdersController
@@ -55,9 +74,9 @@ RSpec.describe RuboCop::Cop::Hirudoki::ControllerSetters, :config do
         @item = Order.find(params[:id])
       end
 
-      def set_areas
-          ^^^^^^^^^ Assign one matching instance variable in a set_* method using only read operations.
-        @areas = DeliveryArea.active
+      def set_delivery_areas
+          ^^^^^^^^^^^^^^^^^^ Assign one matching instance variable in a set_* method using only read operations.
+        @delivery_areas = DeliveryArea.active
         @orders = current_user.orders
       end
     RUBY

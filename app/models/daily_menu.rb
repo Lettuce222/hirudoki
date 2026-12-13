@@ -10,10 +10,10 @@ class DailyMenu < ApplicationRecord
   scope :on_sale, -> { joins(:bento).where(bentos: { on_sale: true }, served_on: order_window) }
   scope :in_display_order, -> { joins(:bento).order(:served_on, "bentos.display_order", :id) }
   scope :filtered_by, ->(served_on: nil, bento_type: nil) {
-    menus = all
-    menus = menus.where(served_on:) if served_on.present?
-    menus = menus.with_bento_type(bento_type) if bento_type.present?
-    menus
+    daily_menus = all
+    daily_menus = daily_menus.where(served_on:) if served_on.present?
+    daily_menus = daily_menus.with_bento_type(bento_type) if bento_type.present?
+    daily_menus
   }
 
   validates :served_on, presence: true
@@ -74,8 +74,8 @@ class DailyMenu < ApplicationRecord
 
   def unique_bento_type_on_served_on
     bento_type = bento.new_record? ? bento.bento_type : Bento.where(id: bento_id).pick(:bento_type)
-    same_type_menus = DailyMenu.with_bento_type(bento_type).where(served_on:)
-    errors.add(:bento, "のタイプは同じ提供日にすでに登録されています") if same_type_menus.where.not(id:).exists?
+    same_type_daily_menus = DailyMenu.with_bento_type(bento_type).where(served_on:)
+    errors.add(:bento, "のタイプは同じ提供日にすでに登録されています") if same_type_daily_menus.where.not(id:).exists?
   end
 
   def validate_rescheduled_orders

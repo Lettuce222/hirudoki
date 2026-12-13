@@ -26,8 +26,8 @@ RSpec.describe BentosController, type: :request do
     it "全提供日の受付終了後も同じ利用者の別注文への投稿を新しい順に表示する" do
       travel_to Time.zone.local(2028, 2, 28, 9)
       [ 5, 1 ].each_with_index do |rating, offset|
-        menu = create(:daily_menu, bento:, served_on: date + offset)
-        order = create(:order, user:, daily_menu: menu)
+        daily_menu = create(:daily_menu, bento:, served_on: date + offset)
+        order = create(:order, user:, daily_menu:)
         order.received!
         order.create_review!(rating:, comment: "#{offset + 1}回目")
       end

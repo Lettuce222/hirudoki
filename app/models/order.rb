@@ -36,7 +36,7 @@ class Order < ApplicationRecord
   def confirm
     return false unless new_record?
 
-    with_locked_user_and_menu do
+    with_locked_user_and_daily_menu do
       daily_menu&.bento&.lock!("FOR SHARE")
       delivery_area&.lock!("FOR SHARE")
       set_price
@@ -63,9 +63,9 @@ class Order < ApplicationRecord
       self.quantity = new_quantity
       next false unless valid?
 
-      menu_orders = daily_menu.orders.not_cancelled.where.not(id:)
+      daily_menu_orders = daily_menu.orders.not_cancelled.where.not(id:)
       user_orders = user.orders.not_cancelled.where.not(id:)
-      check_quantity_limits(menu_orders:, user_orders:)
+      check_quantity_limits(daily_menu_orders:, user_orders:)
       next false if errors.any?
 
       update(total_amount: Order.total_for(unit_price:, unit_discount:, quantity:))
@@ -92,7 +92,7 @@ class Order < ApplicationRecord
       end
 
       if cancelled? && new_status.to_s != "cancelled"
-        check_quantity_limits(menu_orders: daily_menu.orders.not_cancelled, user_orders: user.orders.not_cancelled)
+        check_quantity_limits(daily_menu_orders: daily_menu.orders.not_cancelled, user_orders: user.orders.not_cancelled)
       end
       errors.empty? && update(status: new_status)
     end
@@ -101,7 +101,7 @@ class Order < ApplicationRecord
   def with_order_change_lock
     return false unless persisted?
 
-    with_locked_user_and_menu do
+    with_locked_user_and_daily_menu do
       reload(lock: true)
       errors.clear
       yield
@@ -115,7 +115,7 @@ class Order < ApplicationRecord
     false
   end
 
-  def with_locked_user_and_menu
+  def with_locked_user_and_daily_menu
     Order.transaction do
       # 同じ利用者の別献立と、別利用者の同じ献立の注文を順番に処理する。
       user&.lock!
@@ -142,12 +142,13 @@ class Order < ApplicationRecord
     check_recurring_source if recurring?
     return if errors.any?
 
-    check_quantity_limits(menu_orders: daily_menu.orders.not_cancelled, user_orders: user.orders.not_cancelled, check_capacity: !recurring?)
+    check_quantity_limits(daily_menu_orders: daily_menu.orders.not_cancelled,
+      user_orders: user.orders.not_cancelled, check_capacity: !recurring?)
   end
 
-  def check_quantity_limits(menu_orders:, user_orders:, check_capacity: true)
+  def check_quantity_limits(daily_menu_orders:, user_orders:, check_capacity: true)
     if check_capacity
-      remaining = daily_menu.remaining_quantity(ordered: menu_orders.sum(:quantity))
+      remaining = daily_menu.remaining_quantity(ordered: daily_menu_orders.sum(:quantity))
       errors.add(:base, "残数が足りません。") if quantity > remaining
     end
     ordered = user_orders.served_on(daily_menu.served_on).sum(:quantity)

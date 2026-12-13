@@ -2,10 +2,10 @@ class RegistrationsController < ApplicationController
   before_action :protect_registration_link
 
   def new
-    invitation = RegistrationInvitation.from_link(params[:token])
-    return redirect_to_new_registration_invitation unless invitation
+    registration_invitation = RegistrationInvitation.from_link(params[:token])
+    return redirect_to_new_registration_invitation unless registration_invitation
 
-    @user = User.new(email: invitation.email)
+    @user = User.new(email: registration_invitation.email)
   end
 
   def create

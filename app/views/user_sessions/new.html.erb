@@ -1,6 +1,6 @@
 <%= render layout: "shared/page", locals: { title: "ログイン", width: :form } do %>
   <p>登録したメールアドレスとパスワードを入力してください。</p>
-  <%= render "shared/session_form", resource: resource, resource_name: resource_name %>
+  <%= render("shared/session_form", resource:, resource_name:) %>
   <div class="ui-links">
     <span>初めての方は</span>
     <%= link_to "利用者登録", new_registration_invitation_path %>
