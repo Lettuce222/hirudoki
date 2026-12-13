@@ -43,6 +43,15 @@ RSpec.describe Admin::OrdersController, type: :request do
       expect(response.body).to include(order.delivery_address, order.user.phone)
     end
 
+    it "状態の選択肢には日本語を表示し、値には enum のキーを使う" do
+      get admin_order_path(order)
+
+      options = Nokogiri::HTML(response.body).css("select[name='order[status]'] option")
+      expect(options.map { |option| [ option["value"], option.text ] }).to eq([
+        [ "ordered", "注文済" ], [ "received", "受取済" ], [ "cancelled", "キャンセル済" ]
+      ])
+    end
+
     it "注文状態を保存すると評価可否と献立の残数に反映される" do
       patch admin_order_path(order), params: { order: { status: "received", total_amount: 1 } }
 

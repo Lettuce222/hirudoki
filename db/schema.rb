@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_26_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_153500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -99,7 +99,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_100000) do
     t.integer "unit_price", null: false, comment: "注文時点の弁当1個あたりの税抜価格（円）"
     t.integer "unit_discount", default: 0, null: false, comment: "注文時点の弁当1個あたりの税抜割引額（円）。手動注文は0円"
     t.bigint "total_amount", null: false, comment: "この注文の割引後の税込合計（円）。消費税の1円未満を切り捨てて保存する"
-    t.string "status", default: "注文済", null: false, comment: "注文済・受取済・キャンセル済。キャンセル済の注文は残数と同日注文数の集計から除外する"
+    t.string "status", default: "ordered", null: false, comment: "注文状態のキー。cancelled の注文は残数と同日注文数の集計から除外する"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "recurring_order_setting_id"
@@ -111,7 +111,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_100000) do
     t.index ["user_id"], name: "index_orders_on_user_id"
     t.check_constraint "(recurring_order_setting_id IS NULL) = (recurring_served_on IS NULL)", name: "orders_recurring_setting_and_date"
     t.check_constraint "quantity >= 1 AND quantity <= 3", name: "orders_quantity_range"
-    t.check_constraint "status::text = ANY (ARRAY['注文済'::character varying, '受取済'::character varying, 'キャンセル済'::character varying]::text[])", name: "orders_valid_status"
+    t.check_constraint "status::text = ANY (ARRAY['ordered'::character varying, 'received'::character varying, 'cancelled'::character varying]::text[])", name: "orders_valid_status"
     t.check_constraint "unit_price >= 0 AND unit_discount >= 0 AND total_amount >= 0", name: "orders_nonnegative_amounts"
   end
 
