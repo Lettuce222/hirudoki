@@ -5,10 +5,6 @@ Rails.application.configure do
 
   config.eager_load = true
 
-  config.consider_all_requests_local = false
-
-  config.action_controller.perform_caching = true
-
   config.public_file_server.headers = { "cache-control" => "public, max-age=#{1.year.to_i}" }
 
   config.active_storage.service = :local
@@ -29,14 +25,14 @@ Rails.application.configure do
   config.active_support.report_deprecations = false
 
   config.action_mailer.default_url_options = {
-    host: ENV.fetch("RENDER_EXTERNAL_HOSTNAME", "hirudoki.onrender.com"), protocol: "https"
+    host: ENV.fetch("RENDER_EXTERNAL_HOSTNAME", "hirudoki.onrender.com")
   }
 
   config.action_mailer.smtp_settings = {
     address: ENV.fetch("SMTP_ADDRESS", "smtp-relay.brevo.com"),
     port: Integer(ENV.fetch("SMTP_PORT", "587")),
     user_name: ENV["SMTP_USERNAME"], password: ENV["SMTP_PASSWORD"],
-    authentication: :login, enable_starttls: true, open_timeout: 5, read_timeout: 8
+    authentication: :login, enable_starttls: true
   }
 
   config.i18n.fallbacks = true

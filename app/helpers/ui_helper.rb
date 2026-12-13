@@ -1,6 +1,6 @@
 module UiHelper
   def pagination_path(pagination, page)
-    url_for(pagination.filters.merge(page:, only_path: true))
+    url_for(pagination.filters.merge(page:))
   end
 
   def primary_action_link(label, path)

@@ -22,7 +22,5 @@ module Hirudoki
     config.action_mailer.default_options = { from: ENV.fetch("MAIL_FROM", "ひるどき <registration@example.test>") }
 
     config.autoload_lib(ignore: %w[assets tasks rubocop])
-
-    config.generators.system_tests = nil
   end
 end

@@ -8,7 +8,7 @@ class RecurringOrderSettingsController < ApplicationController
   end
 
   def new
-    @setting = current_user.recurring_order_settings.build(quantity: 1, active: true)
+    @setting = current_user.recurring_order_settings.build(quantity: 1)
     show_form
   end
 

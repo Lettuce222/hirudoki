@@ -3,17 +3,17 @@
 <%= render layout: "admin/shared/page", locals: { title: "弁当の#{action}", section: "弁当", index_path: admin_bentos_path, current: action, width: :form, primary_action: delete_action } do %>
   <%= render "shared/form_errors", record: @bento %>
   <%= form_with model: [:admin, @bento], class: "ui-form" do |form| %>
-    <%= form.text_field :name, label: "弁当名", required: true %>
+    <%= form.text_field :name, required: true %>
     <%= form.text_area :description, label: "説明", rows: 3 %>
-    <%= form.select :bento_type, Bento::BENTO_TYPES, {}, label: "タイプ" %>
+    <%= form.select :bento_type, Bento::BENTO_TYPES %>
     <%= form.number_field :price, label: "税抜価格（円）", min: 0, required: true %>
-    <%= form.number_field :display_order, label: "表示順", required: true %>
+    <%= form.number_field :display_order, required: true %>
     <div class="bento-image-field" data-controller="image-preview">
       <% if @registered_image %>
         <%= image_tag @registered_image, class: "bento-image-preview", alt: "#{@bento.name}の登録画像", data: { image_preview_target: "original" } %>
       <% end %>
       <img class="bento-image-preview" alt="選択した弁当画像" data-image-preview-target="preview" hidden>
-      <%= form.file_field :image, label: "弁当画像", accept: Bento::IMAGE_TYPES.join(","), data: { action: "change->image-preview#update" } %>
+      <%= form.file_field :image, accept: Bento::IMAGE_TYPES.join(","), data: { action: "change->image-preview#update" } %>
     </div>
     <%= form.check_box :on_sale, label: "販売中" %>
     <div class="ui-form-actions"><%= form.submit "保存" %></div>

@@ -20,26 +20,17 @@ require:
 Bundler/OrderedGems:
   Enabled: true
 
-FactoryBot:
-  Enabled: true
-
-FactoryBot/AttributeDefinedStatically:
-  Enabled: true
-
 FactoryBot/SyntaxMethods:
   Enabled: true
 
 FactoryBot/ConsistentParenthesesStyle:
   Enabled: true
-  EnforcedStyle: require_parentheses
 
 FactoryBot/FactoryNameStyle:
   Enabled: true
-  EnforcedStyle: symbol
 
 Hirudoki/AlwaysNegatedPredicate:
   Description: Flag application predicates whose direct calls are all negated.
-  Enabled: true
   Include:
     - app/**/*.rb
 
@@ -51,31 +42,26 @@ Hirudoki/ControllerActiveRecordRescue:
 
 Hirudoki/ControllerBase:
   Description: Use one inheritance level per controller namespace.
-  Enabled: true
   Include:
     - app/controllers/**/*_controller.rb
 
 Hirudoki/ControllerSetters:
   Description: Keep controller instance variable setup in single-assignment read-only set_* methods.
-  Enabled: true
   Include:
     - app/controllers/**/*_controller.rb
 
 Hirudoki/OrderScopeName:
   Description: Name simple ordering scopes asc_by_<column> or desc_by_<column> according to the primary sort key.
-  Enabled: true
   Include:
     - app/models/**/*.rb
 
 Hirudoki/DeterministicSpecDate:
   Description: Keep test dates repeatable and express elapsed time in domain units.
-  Enabled: true
   Include:
     - spec/**/*.rb
 
 Hirudoki/ModelFactory:
   Description: Use factories for test records of the listed models.
-  Enabled: true
   Models:
     - Administrator
     - Bento
@@ -88,13 +74,11 @@ Hirudoki/ModelFactory:
 
 Hirudoki/RequestSpecController:
   Description: Match request spec paths to controllers and require named route helpers.
-  Enabled: true
   Include:
     - spec/requests/**/*.rb
 
 Hirudoki/SpecDescribedClass:
   Description: Describe the class or module that corresponds to a class-backed spec file.
-  Enabled: true
   Include:
     - spec/controllers/**/*_spec.rb
     - spec/helpers/**/*_spec.rb
@@ -107,13 +91,11 @@ Hirudoki/SpecDescribedClass:
 
 Hirudoki/StrongParametersMethod:
   Description: Declare permitted controller attributes in private *_params methods.
-  Enabled: true
   Include:
     - app/controllers/**/*_controller.rb
 
 Hirudoki/RestfulActions:
   Description: Restrict public controller methods to the seven standard REST actions.
-  Enabled: true
   Include:
     - app/controllers/**/*_controller.rb
 
@@ -143,4 +125,3 @@ RSpec/LeakyLocalVariable:
 
 Style/EmptyMethod:
   Enabled: true
-  EnforcedStyle: compact
