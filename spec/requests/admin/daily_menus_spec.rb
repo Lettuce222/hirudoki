@@ -13,10 +13,8 @@ RSpec.describe Admin::DailyMenusController, type: :request do
 
     expect { post admin_daily_menus_path, params: { daily_menu: attributes } }.to change(DailyMenu, :count).by(1)
     expect { post admin_daily_menus_path, params: { daily_menu: attributes } }.not_to change(DailyMenu, :count)
-    aggregate_failures do
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include("同じ提供日")
-    end
+    expect(response).to have_http_status(:unprocessable_content)
+    expect(response.body).to include("同じ提供日")
   end
 
   it "献立の提供数上限を0に変更できる" do

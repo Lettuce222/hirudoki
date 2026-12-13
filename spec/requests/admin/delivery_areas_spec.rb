@@ -17,10 +17,8 @@ RSpec.describe Admin::DeliveryAreasController, type: :request do
 
     it "郵便番号の入力エラーを修正すると配達エリアを登録できる" do
       post admin_delivery_areas_path, params: { delivery_area: area_attributes.merge(postal_code: "abc") }
-      aggregate_failures do
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(response.body).to include("郵便番号")
-      end
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("郵便番号")
       expect { post admin_delivery_areas_path, params: { delivery_area: area_attributes } }
         .to change { DeliveryArea.where(postal_code: "0012345").count }.by(1)
     end

@@ -26,12 +26,10 @@ RSpec.describe "動作確認用のシード" do
     load Rails.root.join("db/seeds/demo.rb")
 
     offered_types = DailyMenu.on_sale.pluck(:served_on, "bentos.bento_type").group_by(&:first)
-    aggregate_failures do
-      expect(offered_types.keys.sort).to eq(days.to_a)
-      expect(offered_types.values.map { |rows| rows.map(&:last).sort }.uniq).to eq([ Bento::BENTO_TYPES.sort ])
-      expect(DailyMenu.distinct.count(:bento_id)).to eq(8)
-      expect(DeliveryArea.active.count).to eq(3)
-    end
+    expect(offered_types.keys.sort).to eq(days.to_a)
+    expect(offered_types.values.map { |rows| rows.map(&:last).sort }.uniq).to eq([ Bento::BENTO_TYPES.sort ])
+    expect(DailyMenu.distinct.count(:bento_id)).to eq(8)
+    expect(DeliveryArea.active.count).to eq(3)
   end
 
   it "再実行しても開発用アカウントと平日の設定を保ち、画像付きの献立が重複しない" do
@@ -39,13 +37,11 @@ RSpec.describe "動作確認用のシード" do
 
     administrator = Administrator.find_by!(email: "demo-admin@example.test")
     user = User.find_by!(email: "demo-user@example.test")
-    aggregate_failures do
-      expect(administrator.valid_password?("hirudoki-local-admin")).to be(true)
-      expect(user.valid_password?("hirudoki-local-user")).to be(true)
-      expect(user.recurring_order_settings.active.asc_by_weekday.pluck(:weekday)).to eq([ 1, 2, 3, 4, 5 ])
-      expect(DailyMenu.count).to eq(days.count * Bento::BENTO_TYPES.size)
-      expect(Bento.with_attached_image.all).to all(have_attributes(image: be_attached))
-    end
+    expect(administrator.valid_password?("hirudoki-local-admin")).to be(true)
+    expect(user.valid_password?("hirudoki-local-user")).to be(true)
+    expect(user.recurring_order_settings.active.asc_by_weekday.pluck(:weekday)).to eq([ 1, 2, 3, 4, 5 ])
+    expect(DailyMenu.count).to eq(days.count * Bento::BENTO_TYPES.size)
+    expect(Bento.with_attached_image.all).to all(have_attributes(image: be_attached))
   end
 
   context "確認用の弁当が既にある場合" do
@@ -60,11 +56,9 @@ RSpec.describe "動作確認用のシード" do
     it "既にある写真を使い続け、写真のない弁当に確認用写真を添付する" do
       2.times { load Rails.root.join("db/seeds/demo.rb") }
 
-      aggregate_failures do
-        expect(bento_with_image.reload.image.filename.to_s).to eq("existing.jpg")
-        expect(bento_with_image.image.download).to eq(existing_image)
-        expect(bento_without_image.reload.image.filename.to_s).to eq("mapo-eggplant.jpg")
-      end
+      expect(bento_with_image.reload.image.filename.to_s).to eq("existing.jpg")
+      expect(bento_with_image.image.download).to eq(existing_image)
+      expect(bento_without_image.reload.image.filename.to_s).to eq("mapo-eggplant.jpg")
     end
   end
 
@@ -78,14 +72,12 @@ RSpec.describe "動作確認用のシード" do
     it "既存データを保ち、空いている日付とタイプを補う" do
       expect { load Rails.root.join("db/seeds/demo.rb") }.to output(/#{first_day}: 和食/).to_stderr
 
-      aggregate_failures do
-        expect(administrator.reload.valid_password?(administrator.password)).to be(true)
-        expect(existing_area.reload).not_to be_active
-        expect(existing_menu.reload.capacity).to eq(3)
-        expect(existing_menu.bento).not_to be_on_sale
-        expect(DailyMenu.where(served_on: first_day).count).to eq(4)
-        expect(RecurringOrderSetting.pluck(:delivery_area_id).uniq).not_to include(existing_area.id)
-      end
+      expect(administrator.reload.valid_password?(administrator.password)).to be(true)
+      expect(existing_area.reload).not_to be_active
+      expect(existing_menu.reload.capacity).to eq(3)
+      expect(existing_menu.bento).not_to be_on_sale
+      expect(DailyMenu.where(served_on: first_day).count).to eq(4)
+      expect(RecurringOrderSetting.pluck(:delivery_area_id).uniq).not_to include(existing_area.id)
     end
   end
 end

@@ -27,18 +27,14 @@ RSpec.describe "定期注文の設定と生成", type: :system do
       select "2", from: "個数"
       select area.name, from: "配達エリア"
       fill_in "配達先住所", with: "駅前一丁目3番地"
-      aggregate_failures "定期注文の入力フォーム" do
-        expect(page.evaluate_script("document.documentElement.scrollWidth")).to be <= width
-        expect(page).to be_axe_clean.according_to(*accessibility_tags)
-      end
+      expect(page.evaluate_script("document.documentElement.scrollWidth")).to be <= width
+      expect(page).to be_axe_clean.according_to(*accessibility_tags)
       click_button "保存"
       expect(page).to have_current_path(recurring_order_settings_path)
-      aggregate_failures "保存した定期注文設定" do
-        expect(page).to have_css("thead tr", text: "曜日 弁当タイプ 個数 配達先 状態")
-        expect(page).to have_css("tbody tr", text: "火曜日 和食 2個 駅前 駅前一丁目3番地 有効", normalize_ws: true)
-        expect(page.evaluate_script("document.documentElement.scrollWidth")).to be <= width
-        expect(page).to be_axe_clean.according_to(*accessibility_tags)
-      end
+      expect(page).to have_css("thead tr", text: "曜日 弁当タイプ 個数 配達先 状態")
+      expect(page).to have_css("tbody tr", text: "火曜日 和食 2個 駅前 駅前一丁目3番地 有効", normalize_ws: true)
+      expect(page.evaluate_script("document.documentElement.scrollWidth")).to be <= width
+      expect(page).to be_axe_clean.according_to(*accessibility_tags)
 
       login_as(create(:administrator), scope: :administrator)
       visit admin_root_path
@@ -51,10 +47,8 @@ RSpec.describe "定期注文の設定と生成", type: :system do
 
       visit profile_path
       within("li", text: "2028-02-29 提供") do
-        aggregate_failures "本人の注文履歴" do
-          expect(page).to have_text("2028-02-29 提供・2個")
-          expect(page).to have_text("駅前 駅前一丁目3番地")
-        end
+        expect(page).to have_text("2028-02-29 提供・2個")
+        expect(page).to have_text("駅前 駅前一丁目3番地")
       end
     end
 

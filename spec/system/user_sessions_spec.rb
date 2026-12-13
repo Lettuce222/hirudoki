@@ -11,10 +11,8 @@ RSpec.describe "利用者のログインとログアウト", type: :system do
 
     email_background = page.evaluate_script("getComputedStyle(arguments[0]).backgroundColor", find_field("メールアドレス"))
     password_background = page.evaluate_script("getComputedStyle(arguments[0]).backgroundColor", find_field("パスワード"))
-    aggregate_failures "ダーク配色のログイン画面" do
-      expect([ email_background, password_background ]).to eq([ "rgb(255, 255, 255)", "rgb(255, 255, 255)" ])
-      expect(page).to be_axe_clean.according_to(*accessibility_tags)
-    end
+    expect([ email_background, password_background ]).to eq([ "rgb(255, 255, 255)", "rgb(255, 255, 255)" ])
+    expect(page).to be_axe_clean.according_to(*accessibility_tags)
   ensure
     browser&.execute_cdp("Emulation.setEmulatedMedia", features: [])
   end

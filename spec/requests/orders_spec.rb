@@ -38,10 +38,8 @@ RSpec.describe OrdersController, type: :request do
       other = create(:user)
       travel_to(Time.utc(2028, 2, 28)) do
         post daily_menu_orders_path(menu), params: { order: attributes.merge(user_id: other.id, total_amount: 1) }
-        aggregate_failures do
-          expect(response).to redirect_to(profile_path)
-          expect(user.orders.sole.total_amount).to eq(702)
-        end
+        expect(response).to redirect_to(profile_path)
+        expect(user.orders.sole.total_amount).to eq(702)
       end
     end
 
@@ -52,10 +50,8 @@ RSpec.describe OrdersController, type: :request do
       end
       travel_to(Time.utc(2028, 2, 29, 1)) do
         expect { post daily_menu_orders_path(menu), params: { order: attributes } }.not_to change(Order, :count)
-        aggregate_failures do
-          expect(response).to have_http_status(:unprocessable_content)
-          expect(response.body).to include("注文受付期間外")
-        end
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("注文受付期間外")
       end
     end
 
@@ -64,11 +60,9 @@ RSpec.describe OrdersController, type: :request do
       travel_to(Time.utc(2028, 2, 28)) { get new_daily_menu_order_path(menu) }
 
       document = Capybara.string(response.body)
-      aggregate_failures do
-        expect(document.find_field("配達先住所").value.to_s).to be_empty
-        expect(document).to have_select("配達エリア", options: [ "選択してください", area.name ])
-        expect(document.find_field("配達エリア").value.to_s).to be_empty
-      end
+      expect(document.find_field("配達先住所").value.to_s).to be_empty
+      expect(document).to have_select("配達エリア", options: [ "選択してください", area.name ])
+      expect(document.find_field("配達エリア").value.to_s).to be_empty
     end
 
     it "前回の配達先住所と受付中のエリアを注文画面の初期値にする" do
@@ -78,10 +72,8 @@ RSpec.describe OrdersController, type: :request do
       end
 
       document = Capybara.string(response.body)
-      aggregate_failures do
-        expect(document).to have_field("配達先住所", with: "駅前一丁目3番地")
-        expect(document).to have_select("配達エリア", selected: area.name)
-      end
+      expect(document).to have_field("配達先住所", with: "駅前一丁目3番地")
+      expect(document).to have_select("配達エリア", selected: area.name)
     end
 
     it "最近キャンセルした注文の住所も引き継ぎ、無効化されたエリアは選び直す" do
@@ -91,21 +83,17 @@ RSpec.describe OrdersController, type: :request do
         latest.cancelled!
         latest.delivery_area.update!(active: false)
         get new_daily_menu_order_path(menu)
-        aggregate_failures do
-          expect(response.body).to include("駅前二丁目")
-          expect(response.body).not_to include(%(value="#{latest.delivery_area_id}">#{latest.delivery_area.name}))
-        end
+        expect(response.body).to include("駅前二丁目")
+        expect(response.body).not_to include(%(value="#{latest.delivery_area_id}">#{latest.delivery_area.name}))
       end
     end
 
     it "注文詳細の配達先を表示し、キャッシュさせない" do
       get order_path(order)
 
-      aggregate_failures do
-        expect(response).to have_http_status(:ok)
-        expect(response.body).to include(order.delivery_address)
-        expect(response.headers.fetch("Cache-Control").split(/,\s*/)).to include("no-store")
-      end
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include(order.delivery_address)
+      expect(response.headers.fetch("Cache-Control").split(/,\s*/)).to include("no-store")
     end
 
     it "別の利用者の注文を閲覧できない" do
@@ -116,10 +104,8 @@ RSpec.describe OrdersController, type: :request do
 
     it "別の利用者の注文を変更できない" do
       patch order_path(other_order), params: { order: { quantity: 2 } }
-      aggregate_failures do
-        expect(response).to have_http_status(:not_found)
-        expect(other_order.reload.quantity).to eq(1)
-      end
+      expect(response).to have_http_status(:not_found)
+      expect(other_order.reload.quantity).to eq(1)
     end
 
     it "締切前は個数だけを変更し、保存済みの単価で再計算する" do
@@ -129,10 +115,8 @@ RSpec.describe OrdersController, type: :request do
       travel_to(Time.zone.local(2028, 2, 29, 9, 59, 59)) do
         patch order_path(started_order), params: { order: { quantity: 2, delivery_address: "別の住所", unit_price: 750 } }
 
-        aggregate_failures do
-          expect(response).to redirect_to(order_path(started_order))
-          expect(started_order.reload).to have_attributes(quantity: 2, total_amount: 1_404, delivery_address: "駅前一丁目3番地")
-        end
+        expect(response).to redirect_to(order_path(started_order))
+        expect(started_order.reload).to have_attributes(quantity: 2, total_amount: 1_404, delivery_address: "駅前一丁目3番地")
       end
     end
 
@@ -142,11 +126,9 @@ RSpec.describe OrdersController, type: :request do
       travel_to(Time.zone.local(2028, 2, 29, 9)) do
         patch order_path(started_order), params: { order: { quantity: 4 } }
 
-        aggregate_failures do
-          expect(response).to have_http_status(:unprocessable_content)
-          expect(response.body).to include("個数は1〜3個で指定してください")
-          expect(started_order.reload.quantity).to eq(1)
-        end
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("個数は1〜3個で指定してください")
+        expect(started_order.reload.quantity).to eq(1)
       end
     end
 
@@ -156,11 +138,9 @@ RSpec.describe OrdersController, type: :request do
       travel_to(Time.zone.local(2028, 2, 29, 10)) do
         patch order_path(started_order), params: { order: { quantity: 2 } }
 
-        aggregate_failures do
-          expect(response).to have_http_status(:unprocessable_content)
-          expect(response.body).to include("この注文は変更・キャンセルできません。")
-          expect(started_order.reload.quantity).to eq(1)
-        end
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("この注文は変更・キャンセルできません。")
+        expect(started_order.reload.quantity).to eq(1)
       end
     end
   end

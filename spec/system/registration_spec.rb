@@ -32,11 +32,9 @@ RSpec.describe "利用者登録", type: :system do
       expect(page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")).to be(true)
       click_button "登録"
       expect(page).to have_text("利用者登録が完了しました。")
-      aggregate_failures "登録直後のマイページ" do
-        expect(page).to have_text("マイページ")
-        expect(page).to have_text("花子")
-        expect(page).to be_axe_clean.according_to(*accessibility_tags)
-      end
+      expect(page).to have_text("マイページ")
+      expect(page).to have_text("花子")
+      expect(page).to be_axe_clean.according_to(*accessibility_tags)
     end
 
     it "#{device}でログイン画面から利用者登録に進める" do
@@ -46,10 +44,8 @@ RSpec.describe "利用者登録", type: :system do
       click_link "利用者登録", exact: true
 
       expect(page).to have_current_path(new_registration_invitation_path)
-      aggregate_failures "確認メールの送信フォーム" do
-        expect(page).to have_field("メールアドレス")
-        expect(page).to have_button("確認メール送信")
-      end
+      expect(page).to have_field("メールアドレス")
+      expect(page).to have_button("確認メール送信")
     end
   end
 end

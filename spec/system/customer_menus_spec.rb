@@ -27,13 +27,11 @@ RSpec.describe "利用者の献立閲覧", type: :system do
       visit profile_path
       click_link "献立一覧"
       expect(page).to have_table("献立一覧")
-      aggregate_failures "一覧の写真と代替表示" do
-        expect(page).to have_css("tbody tr", count: 3)
-        expect(page).to have_css("tbody img", count: 2)
-        expect(page).to have_css("[aria-label='お弁当箱のイラスト']", count: 1)
-        expect(page.evaluate_script("document.documentElement.scrollWidth")).to be <= width
-        expect(page).to be_axe_clean.according_to(*accessibility_tags)
-      end
+      expect(page).to have_css("tbody tr", count: 3)
+      expect(page).to have_css("tbody img", count: 2)
+      expect(page).to have_css("[aria-label='お弁当箱のイラスト']", count: 1)
+      expect(page.evaluate_script("document.documentElement.scrollWidth")).to be <= width
+      expect(page).to be_axe_clean.according_to(*accessibility_tags)
     end
 
     it "#{device}で献立の詳細と評価欄を確認して一覧に戻ると、提供日と弁当タイプの絞り込みが残る" do
@@ -44,19 +42,15 @@ RSpec.describe "利用者の献立閲覧", type: :system do
       click_button "絞り込み"
       expect(page).to have_css("tbody tr", count: 1)
       within("tbody") { click_link "焼き鮭のり弁当" }
-      aggregate_failures "献立詳細と未評価の表示" do
-        expect(page).to have_text("焼き鮭と玉子焼きです。")
-        expect(page).to have_text("650円（税抜）")
-        expect(page).to have_text("残り19個")
-        expect(page).to have_text("まだ評価はありません。")
-        expect(page).to be_axe_clean.according_to(*accessibility_tags)
-      end
+      expect(page).to have_text("焼き鮭と玉子焼きです。")
+      expect(page).to have_text("650円（税抜）")
+      expect(page).to have_text("残り19個")
+      expect(page).to have_text("まだ評価はありません。")
+      expect(page).to be_axe_clean.according_to(*accessibility_tags)
       within("nav[aria-label='パンくず']") { click_link "献立一覧" }
-      aggregate_failures "一覧に戻ったときの絞り込み" do
-        expect(page).to have_field("提供日", with: date.iso8601)
-        expect(page).to have_select("弁当タイプ", selected: "和食")
-        expect(page).to have_css("tbody tr", count: 1)
-      end
+      expect(page).to have_field("提供日", with: date.iso8601)
+      expect(page).to have_select("弁当タイプ", selected: "和食")
+      expect(page).to have_css("tbody tr", count: 1)
     end
   end
 end

@@ -9,11 +9,9 @@ RSpec.describe Bento, type: :model do
   end
 
   it "名前・タイプ・税抜価格・表示順が必要で、未定義のタイプや負の価格を拒む" do
-    aggregate_failures do
-      expect(build(:bento, name: "")).not_to be_valid
-      expect(build(:bento, bento_type: "その他")).not_to be_valid
-      expect(build(:bento, price: -1)).not_to be_valid
-      expect(build(:bento, display_order: nil)).not_to be_valid
-    end
+    expect(build(:bento, name: "")).not_to be_valid
+    expect(build(:bento, bento_type: "その他")).not_to be_valid
+    expect(build(:bento, price: -1)).not_to be_valid
+    expect(build(:bento, display_order: nil)).not_to be_valid
   end
 end

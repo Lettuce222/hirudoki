@@ -12,10 +12,8 @@ RSpec.describe HealthController, type: :request do
   it "JSONでのリクエストには稼働状態を返す" do
     get rails_health_check_path, as: :json
 
-    aggregate_failures do
-      expect(response).to have_http_status(:ok)
-      expect(response.parsed_body).to include("status" => "up")
-    end
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body).to include("status" => "up")
   end
 
   it "DBが異常なら503を返す" do

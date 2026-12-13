@@ -30,10 +30,8 @@ RSpec.describe ReviewsController, type: :request do
       expect(response).to have_http_status(:ok)
 
       post order_review_path(order), params: { review: attributes }
-      aggregate_failures do
-        expect(response).to redirect_to(order_path(order))
-        expect(order.reload.review).to have_attributes(attributes)
-      end
+      expect(response).to redirect_to(order_path(order))
+      expect(order.reload.review).to have_attributes(attributes)
     end
 
     it "受取済みになるまで評価フォームを開けず、投稿もできない" do
@@ -49,11 +47,9 @@ RSpec.describe ReviewsController, type: :request do
       order.create_review!(rating: 4)
 
       expect { post order_review_path(order), params: { review: attributes } }.not_to change(Review, :count)
-      aggregate_failures do
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(response.body).to include("注文は評価済みです。")
-        expect(order.reload.review.rating).to eq(4)
-      end
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("注文は評価済みです。")
+      expect(order.reload.review.rating).to eq(4)
     end
 
     it "評価の範囲外では入力内容とエラーを表示する" do
@@ -62,10 +58,8 @@ RSpec.describe ReviewsController, type: :request do
       expect do
         post order_review_path(order), params: { review: attributes.merge(rating: 6) }
       end.not_to change(Review, :count)
-      aggregate_failures do
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(response.body).to include("評価は1〜5の整数で入力してください。", attributes.fetch(:comment))
-      end
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("評価は1〜5の整数で入力してください。", attributes.fetch(:comment))
     end
 
     it "別の利用者の注文には評価を投稿できない" do

@@ -25,11 +25,9 @@ RSpec.describe Admin::SessionsController, type: :request do
     it "管理者からログアウトしても利用者セッションは保たれる" do
       delete destroy_administrator_session_path
 
-      aggregate_failures do
-        expect(response).to redirect_to(new_administrator_session_path)
-        expect(request.env.fetch("warden").user(:user)).to eq(user)
-        expect(request.env.fetch("warden").user(:administrator)).to be_nil
-      end
+      expect(response).to redirect_to(new_administrator_session_path)
+      expect(request.env.fetch("warden").user(:user)).to eq(user)
+      expect(request.env.fetch("warden").user(:administrator)).to be_nil
     end
   end
 end

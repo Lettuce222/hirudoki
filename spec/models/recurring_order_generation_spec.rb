@@ -6,12 +6,10 @@ RSpec.describe RecurringOrderGeneration do
 
   it "当日から14日先までの生成を受け付け、前日と15日先の生成を拒否する" do
     travel_to(Time.zone.local(2028, 2, 29, 9)) do
-      aggregate_failures "生成対象日の範囲" do
-        expect(described_class.new(served_on:).generate).to be(true)
-        expect(described_class.new(served_on: served_on + 14).generate).to be(true)
-        expect(described_class.new(served_on: served_on + 15).generate).to be(false)
-        expect(described_class.new(served_on: served_on - 1).generate).to be(false)
-      end
+      expect(described_class.new(served_on:).generate).to be(true)
+      expect(described_class.new(served_on: served_on + 14).generate).to be(true)
+      expect(described_class.new(served_on: served_on + 15).generate).to be(false)
+      expect(described_class.new(served_on: served_on - 1).generate).to be(false)
     end
   end
 
@@ -44,13 +42,11 @@ RSpec.describe RecurringOrderGeneration do
       generation = described_class.new(served_on:)
       expect(generation.generate).to be(true)
       generated = generation.orders.sole
-      aggregate_failures "生成した定期注文" do
-        expect(generated).to have_attributes(user: setting.user, daily_menu: menu, recurring_order_setting: setting,
-          recurring_served_on: served_on, unit_price: 500, unit_discount: 50, total_amount: 972, quantity: 2,
-          delivery_area: setting.delivery_area, delivery_address: setting.delivery_address)
-        expect(generation.skips).to be_empty
-        expect(menu.remaining_quantity).to eq(0)
-      end
+      expect(generated).to have_attributes(user: setting.user, daily_menu: menu, recurring_order_setting: setting,
+        recurring_served_on: served_on, unit_price: 500, unit_discount: 50, total_amount: 972, quantity: 2,
+        delivery_area: setting.delivery_area, delivery_address: setting.delivery_address)
+      expect(generation.skips).to be_empty
+      expect(menu.remaining_quantity).to eq(0)
       bento.update!(price: 700)
       setting.update!(quantity: 1, delivery_address: "別の住所", active: false)
       expect(generated.reload).to have_attributes(unit_price: 500, quantity: 2, total_amount: 972,
@@ -72,14 +68,12 @@ RSpec.describe RecurringOrderGeneration do
 
       generation = described_class.new(served_on:)
       expect(generation.generate).to be(true)
-      aggregate_failures "生成できなかった設定" do
-        expect(generation.orders).to be_empty
-        expect(generation.skips.map { |skip| [ skip.user_name, skip.reason ] }).to match_array([
-          [ sold_out_type.user.name, "販売中の献立がありません。" ],
-          [ inactive_area.user.name, "この配達エリアは受付を終了しました。" ],
-          [ excessive_quantity.user.name, "同じ提供日には合計3個まで注文できます。" ]
-        ])
-      end
+      expect(generation.orders).to be_empty
+      expect(generation.skips.map { |skip| [ skip.user_name, skip.reason ] }).to match_array([
+        [ sold_out_type.user.name, "販売中の献立がありません。" ],
+        [ inactive_area.user.name, "この配達エリアは受付を終了しました。" ],
+        [ excessive_quantity.user.name, "同じ提供日には合計3個まで注文できます。" ]
+      ])
     end
   end
 
@@ -142,11 +136,9 @@ RSpec.describe RecurringOrderGeneration do
         second = RecurringOrderGeneration.new(served_on:)
         race(-> { first.generate }) { second.generate }
 
-        aggregate_failures do
-          expect(setting.orders.count).to eq(1)
-          expect(first.orders.size).to eq(1)
-          expect(second.skips.sole.reason).to eq("この対象日は生成済みです。")
-        end
+        expect(setting.orders.count).to eq(1)
+        expect(first.orders.size).to eq(1)
+        expect(second.skips.sole.reason).to eq("この対象日は生成済みです。")
       end
     end
 
@@ -155,10 +147,8 @@ RSpec.describe RecurringOrderGeneration do
         generation = RecurringOrderGeneration.new(served_on:)
         race(-> { create(:order, daily_menu: other_menu, user: setting.user, delivery_area: setting.delivery_area, quantity: 2) }) { generation.generate }
 
-        aggregate_failures do
-          expect(setting.user.orders.sum(:quantity)).to eq(2)
-          expect(generation.skips.sole.reason).to eq("同じ提供日には合計3個まで注文できます。")
-        end
+        expect(setting.user.orders.sum(:quantity)).to eq(2)
+        expect(generation.skips.sole.reason).to eq("同じ提供日には合計3個まで注文できます。")
       end
     end
   end

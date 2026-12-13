@@ -27,20 +27,16 @@ RSpec.describe Admin::TopController, type: :request do
     it "管理画面のトップに管理者名を表示しない" do
       get admin_root_path
 
-      aggregate_failures do
-        expect(response).to have_http_status(:ok)
-        expect(Capybara.string(response.body)).to have_no_text(administrator.name)
-      end
+      expect(response).to have_http_status(:ok)
+      expect(Capybara.string(response.body)).to have_no_text(administrator.name)
     end
 
     it "献立登録には管理画面のトップから日別献立一覧を経由して進む" do
       get admin_root_path
 
       document = Capybara.string(response.body)
-      aggregate_failures do
-        expect(document).to have_link("日別献立", href: admin_daily_menus_path)
-        expect(document).to have_no_link("献立登録")
-      end
+      expect(document).to have_link("日別献立", href: admin_daily_menus_path)
+      expect(document).to have_no_link("献立登録")
     end
   end
 end

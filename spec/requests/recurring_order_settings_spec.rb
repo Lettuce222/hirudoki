@@ -35,19 +35,15 @@ RSpec.describe RecurringOrderSettingsController, type: :request do
       get new_recurring_order_setting_path
 
       document = Capybara.string(response.body)
-      aggregate_failures do
-        expect(document).to have_select("曜日", options: %w[曜日を選択 月曜日 火曜日 水曜日 木曜日 金曜日])
-        expect(document).to have_select("配達エリア", options: [ "配達エリアを選択", active_area.name ])
-      end
+      expect(document).to have_select("曜日", options: %w[曜日を選択 月曜日 火曜日 水曜日 木曜日 金曜日])
+      expect(document).to have_select("配達エリア", options: [ "配達エリアを選択", active_area.name ])
     end
 
     it "リクエストに別の利用者を指定しても自分の定期注文設定を登録する" do
       post recurring_order_settings_path, params: { recurring_order_setting: settings.merge(user_id: create(:user).id) }
 
-      aggregate_failures do
-        expect(response).to redirect_to(recurring_order_settings_path)
-        expect(user.recurring_order_settings.sole).to have_attributes(settings)
-      end
+      expect(response).to redirect_to(recurring_order_settings_path)
+      expect(user.recurring_order_settings.sole).to have_attributes(settings)
     end
 
     it "他の利用者の定期注文設定の編集画面を表示できない" do
@@ -61,10 +57,8 @@ RSpec.describe RecurringOrderSettingsController, type: :request do
 
       patch recurring_order_setting_path(setting), params: { recurring_order_setting: { active: false } }
 
-      aggregate_failures do
-        expect(response).to have_http_status(:not_found)
-        expect(setting.reload).to be_active
-      end
+      expect(response).to have_http_status(:not_found)
+      expect(setting.reload).to be_active
     end
 
     it "同じ曜日の定期注文設定を重複して登録できない" do
@@ -72,10 +66,8 @@ RSpec.describe RecurringOrderSettingsController, type: :request do
 
       post recurring_order_settings_path, params: { recurring_order_setting: settings }
 
-      aggregate_failures do
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(response.body).to include("曜日は登録済みです")
-      end
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("曜日は登録済みです")
     end
 
     it "週末の設定や受付終了した配達エリアを新規登録できない" do
@@ -83,11 +75,9 @@ RSpec.describe RecurringOrderSettingsController, type: :request do
 
       post recurring_order_settings_path, params: { recurring_order_setting: settings.merge(weekday: 6) }
 
-      aggregate_failures do
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(response.body).to include("曜日", "配達エリアは受付を終了しました。")
-        expect(user.recurring_order_settings.reload).to be_empty
-      end
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("曜日", "配達エリアは受付を終了しました。")
+      expect(user.recurring_order_settings.reload).to be_empty
     end
 
     it "受付終了した配達エリアを保持したまま自分の定期注文設定を無効化できる" do
@@ -99,10 +89,8 @@ RSpec.describe RecurringOrderSettingsController, type: :request do
 
       patch recurring_order_setting_path(setting), params: { recurring_order_setting: { active: false } }
 
-      aggregate_failures do
-        expect(response).to redirect_to(recurring_order_settings_path)
-        expect(setting.reload).to have_attributes(active: false, delivery_area: area)
-      end
+      expect(response).to redirect_to(recurring_order_settings_path)
+      expect(setting.reload).to have_attributes(active: false, delivery_area: area)
     end
   end
 end

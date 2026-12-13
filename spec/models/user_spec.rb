@@ -29,10 +29,8 @@ RSpec.describe User, type: :model do
     next_month_order = create(:order, user:, daily_menu: next_menu)
     menu.bento.update!(price: 999)
 
-    aggregate_failures do
-      expect(user.monthly_bill(served_on)).to eq(109 + received.total_amount)
-      expect(user.monthly_bill(served_on.next_month)).to eq(next_month_order.total_amount)
-      expect(user.monthly_bill(served_on.prev_month)).to eq(0)
-    end
+    expect(user.monthly_bill(served_on)).to eq(109 + received.total_amount)
+    expect(user.monthly_bill(served_on.next_month)).to eq(next_month_order.total_amount)
+    expect(user.monthly_bill(served_on.prev_month)).to eq(0)
   end
 end

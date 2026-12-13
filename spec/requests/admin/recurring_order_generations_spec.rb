@@ -31,11 +31,9 @@ RSpec.describe Admin::RecurringOrderGenerationsController, type: :request do
         post admin_recurring_order_generations_path, params: { recurring_order_generation: { served_on: } }
 
         document = Capybara.string(response.body)
-        aggregate_failures "初回の生成結果" do
-          expect(response).to have_http_status(:ok)
-          expect(document).to have_css("[role='status']", text: "生成 1件・スキップ 1件")
-          expect(document).to have_table("スキップした定期注文", with_rows: [ [ "花子", "販売中の献立がありません。" ] ])
-        end
+        expect(response).to have_http_status(:ok)
+        expect(document).to have_css("[role='status']", text: "生成 1件・スキップ 1件")
+        expect(document).to have_table("スキップした定期注文", with_rows: [ [ "花子", "販売中の献立がありません。" ] ])
       end
 
       it "同じ提供日で再生成すると、生成済みの利用者とスキップ理由を表示する" do
@@ -45,11 +43,9 @@ RSpec.describe Admin::RecurringOrderGenerationsController, type: :request do
         post admin_recurring_order_generations_path, params: { recurring_order_generation: { served_on: } }
 
         document = Capybara.string(response.body)
-        aggregate_failures "再生成の結果" do
-          expect(response).to have_http_status(:ok)
-          expect(document).to have_css("[role='status']", text: "生成 0件・スキップ 2件")
-          expect(document).to have_table("スキップした定期注文", with_rows: [ [ "太郎", "この対象日は生成済みです。" ] ])
-        end
+        expect(response).to have_http_status(:ok)
+        expect(document).to have_css("[role='status']", text: "生成 0件・スキップ 2件")
+        expect(document).to have_table("スキップした定期注文", with_rows: [ [ "太郎", "この対象日は生成済みです。" ] ])
       end
     end
 
@@ -58,10 +54,8 @@ RSpec.describe Admin::RecurringOrderGenerationsController, type: :request do
         get new_admin_recurring_order_generation_path
       end
 
-      aggregate_failures do
-        expect(response).to have_http_status(:ok)
-        expect(Nokogiri::HTML(response.body).at_css("input[type=date]")["value"]).to eq(served_on.iso8601)
-      end
+      expect(response).to have_http_status(:ok)
+      expect(Nokogiri::HTML(response.body).at_css("input[type=date]")["value"]).to eq(served_on.iso8601)
     end
 
     it "受付期間外の対象日にはエラーを表示する" do
@@ -69,10 +63,8 @@ RSpec.describe Admin::RecurringOrderGenerationsController, type: :request do
         post admin_recurring_order_generations_path, params: { recurring_order_generation: { served_on: served_on + 14 } }
       end
 
-      aggregate_failures do
-        expect(response).to have_http_status(:unprocessable_content)
-        expect(response.body).to include("提供日は注文受付期間内の日付を指定してください。")
-      end
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("提供日は注文受付期間内の日付を指定してください。")
     end
 
     it "対象日が土日なら生成もスキップも0件と表示する" do
@@ -80,10 +72,8 @@ RSpec.describe Admin::RecurringOrderGenerationsController, type: :request do
         post admin_recurring_order_generations_path, params: { recurring_order_generation: { served_on: served_on + 4 } }
       end
 
-      aggregate_failures do
-        expect(response).to have_http_status(:ok)
-        expect(response.body).to include("生成 0件・スキップ 0件")
-      end
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("生成 0件・スキップ 0件")
     end
   end
 end

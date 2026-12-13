@@ -30,10 +30,8 @@ RSpec.describe Order, type: :model do
       menu.update!(capacity: 0)
       order = order_for
       expect(order).not_to be_valid
-      aggregate_failures do
-        expect(order.errors[:base]).to include("残数が足りません。")
-        expect(order.unit_price).to be_nil
-      end
+      expect(order.errors[:base]).to include("残数が足りません。")
+      expect(order.unit_price).to be_nil
     end
   end
 
@@ -46,10 +44,8 @@ RSpec.describe Order, type: :model do
   it "注文時の単価と税込合計を保存し、価格改定後も同じ金額を表示する" do
     travel_to(Time.utc(2028, 2, 28)) do
       order = order_for(quantity: 2)
-      aggregate_failures do
-        expect(order).to be_valid
-        expect(order.unit_price).to be_nil
-      end
+      expect(order).to be_valid
+      expect(order.unit_price).to be_nil
       expect(order.confirm).to be(true)
       menu.bento.update!(price: 600)
       expect(order.reload).to have_attributes(unit_price: 101, unit_discount: 0, total_amount: 218, status: "ordered")
@@ -62,19 +58,15 @@ RSpec.describe Order, type: :model do
       expect(order.confirm).to be(true)
       { ordered: "注文済", received: "受取済", cancelled: "キャンセル済" }.each do |key, label|
         order.update!(status: key)
-        aggregate_failures do
-          expect(order.reload.status).to eq(key.to_s)
-          expect(order.status_before_type_cast).to eq(label)
-        end
+        expect(order.reload.status).to eq(key.to_s)
+        expect(order.status_before_type_cast).to eq(label)
       end
     end
   end
 
   it "割引後の小計を0円以上とし、合計に対する消費税の端数を切り捨てる" do
-    aggregate_failures do
-      expect(described_class.total_for(unit_price: 500, unit_discount: 50, quantity: 2)).to eq(972)
-      expect(described_class.total_for(unit_price: 30, unit_discount: 50, quantity: 2)).to eq(0)
-    end
+    expect(described_class.total_for(unit_price: 500, unit_discount: 50, quantity: 2)).to eq(972)
+    expect(described_class.total_for(unit_price: 30, unit_discount: 50, quantity: 2)).to eq(0)
   end
 
   it "手動注文の個数は1から3の整数に限る" do
@@ -136,10 +128,8 @@ RSpec.describe Order, type: :model do
         accepted = race(-> { create(:order, user:, daily_menu: menu, delivery_area: area) }) do
           build(:order, user: other_user, daily_menu: menu, delivery_area: area).confirm
         end
-        aggregate_failures do
-          expect(accepted).to be(false)
-          expect(menu.remaining_quantity).to eq(0)
-        end
+        expect(accepted).to be(false)
+        expect(menu.remaining_quantity).to eq(0)
       end
     end
 
@@ -148,10 +138,8 @@ RSpec.describe Order, type: :model do
         accepted = race(-> { create(:order, user:, daily_menu: other_menu, delivery_area: area, quantity: 3) }) do
           build(:order, user:, daily_menu: menu, delivery_area: area).confirm
         end
-        aggregate_failures do
-          expect(accepted).to be(false)
-          expect(user.orders.sum(:quantity)).to eq(3)
-        end
+        expect(accepted).to be(false)
+        expect(user.orders.sum(:quantity)).to eq(3)
       end
     end
 
@@ -163,11 +151,9 @@ RSpec.describe Order, type: :model do
           Order.find(order.id).change_quantity(2)
         end
 
-        aggregate_failures do
-          expect(changed).to be(false)
-          expect(order.reload.quantity).to eq(1)
-          expect(menu.remaining_quantity).to eq(0)
-        end
+        expect(changed).to be(false)
+        expect(order.reload.quantity).to eq(1)
+        expect(menu.remaining_quantity).to eq(0)
       end
     end
 
@@ -179,10 +165,8 @@ RSpec.describe Order, type: :model do
           Order.find(order.id).change_quantity(2)
         end
 
-        aggregate_failures do
-          expect(changed).to be(false)
-          expect(user.orders.sum(:quantity)).to eq(3)
-        end
+        expect(changed).to be(false)
+        expect(user.orders.sum(:quantity)).to eq(3)
       end
     end
   end
@@ -199,10 +183,8 @@ RSpec.describe Order, type: :model do
         expect(menu.remaining_quantity).to eq(1)
 
         expect(order.change_quantity(3)).to be(true)
-        aggregate_failures do
-          expect(order.reload).to have_attributes(quantity: 3, unit_price: 500, unit_discount: 50, total_amount: 1_458)
-          expect(menu.remaining_quantity).to eq(0)
-        end
+        expect(order.reload).to have_attributes(quantity: 3, unit_price: 500, unit_discount: 50, total_amount: 1_458)
+        expect(menu.remaining_quantity).to eq(0)
       end
     end
 
@@ -210,10 +192,8 @@ RSpec.describe Order, type: :model do
       travel_to(Time.zone.local(2028, 2, 29, 9)) do
         create(:order, daily_menu: menu)
         expect(order.change_quantity(3)).to be(false)
-        aggregate_failures do
-          expect(order.errors[:base]).to include("残数が足りません。")
-          expect(order.reload.quantity).to eq(2)
-        end
+        expect(order.errors[:base]).to include("残数が足りません。")
+        expect(order.reload.quantity).to eq(2)
       end
     end
 
@@ -223,10 +203,8 @@ RSpec.describe Order, type: :model do
         other_menu = create(:daily_menu, served_on:, bento: create(:bento, bento_type: "洋食"))
         create(:order, daily_menu: other_menu, user: order.user)
         expect(order.change_quantity(3)).to be(false)
-        aggregate_failures do
-          expect(order.errors[:base]).to include("同じ提供日には合計3個まで注文できます。")
-          expect(order.reload.quantity).to eq(2)
-        end
+        expect(order.errors[:base]).to include("同じ提供日には合計3個まで注文できます。")
+        expect(order.reload.quantity).to eq(2)
       end
     end
 
@@ -243,10 +221,8 @@ RSpec.describe Order, type: :model do
     it "締切前にキャンセルすると残数と同日注文枠が戻る" do
       travel_to(Time.zone.local(2028, 2, 29, 9, 59, 59)) do
         expect(order.cancel).to be(true)
-        aggregate_failures do
-          expect(order.reload).to be_cancelled
-          expect(menu.remaining_quantity).to eq(3)
-        end
+        expect(order.reload).to be_cancelled
+        expect(menu.remaining_quantity).to eq(3)
         expect(create(:order, daily_menu: menu, user: order.user, quantity: 3)).to be_persisted
       end
     end
@@ -270,10 +246,8 @@ RSpec.describe Order, type: :model do
         order.change_status(:received)
 
         expect(stale_order.cancel).to be(false)
-        aggregate_failures do
-          expect(stale_order.errors[:base]).to include("この注文は変更・キャンセルできません。")
-          expect(order.reload).to be_received
-        end
+        expect(stale_order.errors[:base]).to include("この注文は変更・キャンセルできません。")
+        expect(order.reload).to be_received
       end
     end
 
@@ -317,16 +291,12 @@ RSpec.describe Order, type: :model do
       travel(1.day + 1.hour)
 
       expect(order.change_status(:received)).to be(true)
-      aggregate_failures do
-        expect(order.reload).to be_received
-        expect(menu.remaining_quantity).to eq(3)
-      end
+      expect(order.reload).to be_received
+      expect(menu.remaining_quantity).to eq(3)
 
       expect(order.change_status(:cancelled)).to be(true)
-      aggregate_failures do
-        expect(order.reload).to be_cancelled
-        expect(menu.remaining_quantity).to eq(5)
-      end
+      expect(order.reload).to be_cancelled
+      expect(menu.remaining_quantity).to eq(5)
     end
 
     it "管理者がキャンセル済み注文を戻しても残数と同日上限を超えない" do
@@ -335,10 +305,8 @@ RSpec.describe Order, type: :model do
       replacement = create(:order, daily_menu: menu, user:, quantity: 3)
 
       expect(order.change_status(:ordered)).to be(false)
-      aggregate_failures do
-        expect(order.errors[:base]).to include("残数が足りません。", "同じ提供日には合計3個まで注文できます。")
-        expect(Order.find(order.id)).to be_cancelled
-      end
+      expect(order.errors[:base]).to include("残数が足りません。", "同じ提供日には合計3個まで注文できます。")
+      expect(Order.find(order.id)).to be_cancelled
 
       replacement.change_status(:cancelled)
       expect(order.change_status(:ordered)).to be(true)
@@ -349,10 +317,8 @@ RSpec.describe Order, type: :model do
       order = create(:order, daily_menu: menu)
 
       expect(order.change_status("無効な状態")).to be(false)
-      aggregate_failures do
-        expect(order.errors[:status]).to be_present
-        expect(order.reload).to be_ordered
-      end
+      expect(order.errors[:status]).to be_present
+      expect(order.reload).to be_ordered
     end
 
     it "指定日の製造数を弁当ごとに合計し、配達にはキャンセル以外の各注文を載せる" do
@@ -365,14 +331,12 @@ RSpec.describe Order, type: :model do
       tomorrow = served_on.next_day
       create(:order, daily_menu: create(:daily_menu, served_on: tomorrow))
 
-      aggregate_failures do
-        expect(Order.production_quantities(served_on)).to eq(
-          { [ menu.bento.id, "焼き鮭" ] => 3, [ other_menu.bento.id, "煮物" ] => 2 }
-        )
-        expect(Order.for_delivery(served_on)).to contain_exactly(first, second, other)
-        expect(Order.production_quantities(served_on.prev_day)).to be_empty
-        expect(Order.for_delivery(served_on.prev_day)).to be_empty
-      end
+      expect(Order.production_quantities(served_on)).to eq(
+        { [ menu.bento.id, "焼き鮭" ] => 3, [ other_menu.bento.id, "煮物" ] => 2 }
+      )
+      expect(Order.for_delivery(served_on)).to contain_exactly(first, second, other)
+      expect(Order.production_quantities(served_on.prev_day)).to be_empty
+      expect(Order.for_delivery(served_on.prev_day)).to be_empty
     end
   end
 end

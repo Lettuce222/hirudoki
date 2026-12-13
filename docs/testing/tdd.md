@@ -26,16 +26,14 @@ PDFで指定されたmodel specとsystem specは実業務の実装とともに�
 
 1. `bundle exec rspec spec/system --dry-run --format documentation` で、例の名前から条件、操作、期待結果が分かるか読む。これは動作確認にはならない。
 2. 途中の操作を分けると見逃す不具合を考える。設定から生成した注文が本人の注文履歴に載ることは一緒に通す。設定の無効化は保存済みの設定から始める。
-3. 遷移できなければその時点で止める。到達した画面で独立に確認できる期待値は次のようにまとめる。
+3. 次の操作に必要な画面に遷移したことを先に確認する。注文内容のように一つの結果を表す複数の期待値は、同じ例で確認する。
 
 ```ruby
 expect(page).to have_current_path(profile_path)
 within("li", text: "2028-02-29 提供") do
-  aggregate_failures "確定した注文" do
-    expect(page).to have_text("2個")
-    expect(page).to have_text("1,404円")
-    expect(page).to have_text("駅前一丁目3番地")
-  end
+  expect(page).to have_text("2個")
+  expect(page).to have_text("1,404円")
+  expect(page).to have_text("駅前一丁目3番地")
 end
 ```
 

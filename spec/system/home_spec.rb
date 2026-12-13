@@ -8,12 +8,10 @@ RSpec.describe "トップページ", type: :system do
       resize_viewport(width, height)
       visit root_path
 
-      aggregate_failures "トップページの表示" do
-        expect(page).to have_css("h1", text: "ひるどき")
-        expect(page).to have_link("ログイン", href: new_user_session_path, count: 1)
-        expect(page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")).to be(true)
-        expect(page).to be_axe_clean.according_to(:wcag2a, :wcag2aa, :wcag21a, :wcag21aa, :wcag22aa)
-      end
+      expect(page).to have_css("h1", text: "ひるどき")
+      expect(page).to have_link("ログイン", href: new_user_session_path, count: 1)
+      expect(page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")).to be(true)
+      expect(page).to be_axe_clean.according_to(:wcag2a, :wcag2aa, :wcag21a, :wcag21aa, :wcag22aa)
     end
   end
 
@@ -28,21 +26,19 @@ RSpec.describe "トップページ", type: :system do
       first = registration.find_link("利用者登録", href: new_registration_invitation_path).native.rect
       second = login.find_link("ログイン", href: new_user_session_path).native.rect
 
-      aggregate_failures "利用者登録とログインの配置" do
-        expect(first.width).to eq(second.width)
-        if width <= 640
-          expect(first.width).to eq(actions.native.rect.width)
-        else
-          expect(first.width).to be < actions.native.rect.width
-        end
+      expect(first.width).to eq(second.width)
+      if width <= 640
+        expect(first.width).to eq(actions.native.rect.width)
+      else
+        expect(first.width).to be < actions.native.rect.width
+      end
 
-        if width <= 720
-          expect(second.x).to eq(first.x)
-          expect(second.y).to be >= first.y + first.height
-        else
-          expect(second.y).to eq(first.y)
-          expect(second.x).to be >= first.x + first.width
-        end
+      if width <= 720
+        expect(second.x).to eq(first.x)
+        expect(second.y).to be >= first.y + first.height
+      else
+        expect(second.y).to eq(first.y)
+        expect(second.x).to be >= first.x + first.width
       end
     end
   end

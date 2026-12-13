@@ -34,9 +34,7 @@ RSpec.describe "管理者ログイン", type: :system do
     fill_in "パスワード", with: "before-change"
     click_button "ログイン"
 
-    aggregate_failures "シード再実行後の管理画面" do
-      expect(page).to have_current_path(admin_root_path)
-      expect(page).to have_css("h1", text: "管理画面")
-    end
+    expect(page).to have_current_path(admin_root_path)
+    expect(page).to have_css("h1", text: "管理画面")
   end
 end

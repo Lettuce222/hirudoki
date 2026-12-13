@@ -22,11 +22,9 @@ RSpec.describe RegistrationInvitation, type: :model do
     last = described_class.deliver_to!(address).signed_link
     expect(described_class.from_link(first)).to be_nil
     user = described_class.register!(last, details)
-    aggregate_failures do
-      expect(user).to be_persisted
-      expect(user.valid_password?(details.fetch(:password))).to be(true)
-      expect(described_class.from_link(last)).to be_nil
-    end
+    expect(user).to be_persisted
+    expect(user.valid_password?(details.fetch(:password))).to be(true)
+    expect(described_class.from_link(last)).to be_nil
   end
 
   it "初回の発行・最終送信・登録の日時を利用者に紐づけて残す" do
@@ -40,12 +38,10 @@ RSpec.describe RegistrationInvitation, type: :model do
     user = described_class.register!(token, details)
 
     invitation.reload
-    aggregate_failures do
-      expect(invitation.created_at).to eq(issued_at)
-      expect(invitation.sent_at).to eq(sent_at)
-      expect(invitation.user).to eq(user)
-      expect(user.created_at).to eq(sent_at + 5.minutes)
-    end
+    expect(invitation.created_at).to eq(issued_at)
+    expect(invitation.sent_at).to eq(sent_at)
+    expect(invitation.user).to eq(user)
+    expect(user.created_at).to eq(sent_at + 5.minutes)
   end
 
   it "登録後のリンク再利用を拒否し、再申請しても送信日時を更新しない" do

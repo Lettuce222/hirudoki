@@ -25,12 +25,10 @@ RSpec.describe "手動注文", type: :system do
 
       expect(page).to have_current_path(profile_path)
       within("li", text: "2028-02-29 提供") do
-        aggregate_failures "確定した注文" do
-          expect(page).to have_text("注文済")
-          expect(page).to have_text("2個")
-          expect(page).to have_text("1,404円")
-          expect(page).to have_text("駅前一丁目3番地")
-        end
+        expect(page).to have_text("注文済")
+        expect(page).to have_text("2個")
+        expect(page).to have_text("1,404円")
+        expect(page).to have_text("駅前一丁目3番地")
       end
     end
 

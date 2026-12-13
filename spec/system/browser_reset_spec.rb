@@ -11,9 +11,7 @@ RSpec.describe "Browser reset", type: :system do
     visit root_path
 
     expect(page.driver.browser).to equal(browser)
-    aggregate_failures "リセット後のブラウザ" do
-      expect(browser.manage.all_cookies.pluck(:name)).not_to include("reset_probe")
-      expect(page.evaluate_script("localStorage.getItem('reset_probe')")).to be_nil
-    end
+    expect(browser.manage.all_cookies.pluck(:name)).not_to include("reset_probe")
+    expect(page.evaluate_script("localStorage.getItem('reset_probe')")).to be_nil
   end
 end

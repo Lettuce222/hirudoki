@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 14005)
+Total output lines: 329
+
 # PDF要件とLinearチケットの対応表
 
 基準日は2026年11月16日です。
@@ -176,7 +179,7 @@ PDFの仕様から実装担当チケットを探し、期待する振る舞い�
 | Q-003・Q-009・Q-011（ヘルスチェック） | `spec/models/database_health_check_spec.rb` と `spec/requests/health_spec.rb` の6例が成功。接続取得・SQL実行の失敗と、正常時200・異常時503を確認 | 変更前の `9765fa8` で [本番の /up](https://hirudoki.onrender.com/up) が200 | 2026-12-12 / 本番反映前 | [LET-52](https://linear.app/lettuce222/issue/LET-52) |
 | Q-008（トップ画面のみ） | PC1280×900・モバイル390×844のsystem spec | 本番でも同サイズで表示し、横はみ出しなし | 2026-11-16 / 7263c9e | LET-23。その他の画面は未実装 |
 | Q-003（DB/画像永続化部分） | 保存と読み戻しのテスト（現在は `spec/requests/admin/bentos_spec.rb`）、script/storage-smoke.rb | 初回配置→pre-deploy失敗→自動再デプロイ後も同じblob ID/key/SHA256、画像と/upは200 | 2026-11-16 / 7263c9e→0882537 | LET-13・LET-24・LET-27。詳細はdocs/testing/walking-skeleton.md |
-| Q-003・Q-011（pre-deploy） | `bin/render-pre-deploy.sh` の `bash -n` が成功。テスト用の `bin/rails` で `db:migrate` の呼び出しと終了コード0・42の引き継ぎを確認 | Renderに一時フラグの登録なし。通常デプロイはマージ後に確認 | 2026-12-12 / 本番反映前 | [LET-53](https://linear.app/lettuce222/issue/LET-53) |
+| Q-003・Q-011（pre-deploy） | `bin/render-pre-deploy.sh` の `bash -n` が成功。テスト用の `bin/rails` で `db:migrate` の呼び出しと終了コード0・42の引き継ぎを確認 | Renderに一時フラグの登録なし。通常デプロイはマージ後に確認 | 2026-12-12 / 本番反映前 | [LET-…5 tokens truncated…pp/lettuce222/issue/LET-53) |
 | Q-008・Q-009（ホームのアクセシビリティ） | `spec/system/home_spec.rb`でPC・モバイルにaxeを実行。言語未指定で両方失敗し、修正後はChrome 158で全20例成功 | 本番反映前 | 2026-11-19 / ローカル | [LET-25の検証記録](https://linear.app/lettuce222/issue/LET-25#comment-d61b2737-2aef-4e32-962a-f5191b629164) |
 | F-001・F-002（一意性）・D-002 | spec/models/registration_invitation_spec.rb、spec/requests/registration_invitations_spec.rb、spec/requests/registrations_spec.rb、spec/system/registration_spec.rb。確認メール経由の登録、旧URLの失効、必須項目の修正、登録直後のセッションを確認 | 本人が迷惑メールフォルダで確認メールを受信し、リンクから登録を完了してマイページを表示 | 2026-11-19 / 448b26a | [LET-26の本番確認](https://linear.app/lettuce222/issue/LET-26#comment-702ab9df-3c6e-4774-bcf4-11719155450c) |
 | F-001・F-002・Q-008（トップページの利用者登録とログイン） | `spec/requests/home_spec.rb`、`spec/system/home_spec.rb`、`spec/system/registration_spec.rb`、`spec/system/customer_menus_spec.rb`、`spec/system/customer_order_history_spec.rb`、`spec/system/manual_orders_spec.rb`、`spec/system/recurring_orders_spec.rb` の21件を含む全RSpec 259件成功。幅320・390・640・641・720・721・768・1280pxで横はみ出しなし。640px以下で主要ボタンが本文幅に広がり、720px以下で縦に並ぶ。幅390・1280pxで両入力画面への遷移を確認 | 本番反映前 | 2026-12-13 / ローカル | [LET-67] |
@@ -276,7 +279,7 @@ PDFの仕様から実装担当チケットを探し、期待する振る舞い�
 | [LET-57] | 利用者ログイン画面から新規登録への導線を追加する |
 | [LET-58] | 利用者登録フォームの入力項目を縦一列にする |
 | [LET-67] | トップページの利用者登録とログインを並べる |
-| [LET-68] | 検証する振る舞いに合わせてスペックを分け、複数の期待値をまとめる |
+| [LET-68] | 検証する振る舞いに合わせてスペックの層とケースを分ける |
 
 [LET-5]: https://linear.app/lettuce222/issue/LET-5/decision-erbhotwiretailwind-cssを採用する
 [LET-6]: https://linear.app/lettuce222/issue/LET-6/decision-本番稼働可能な縦方向のスライスで開発する

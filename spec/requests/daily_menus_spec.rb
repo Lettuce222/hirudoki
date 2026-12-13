@@ -26,10 +26,8 @@ RSpec.describe DailyMenusController, type: :request do
 
       get daily_menus_path
 
-      aggregate_failures do
-        expect(response).to have_http_status(:ok)
-        expect(response.body).to include("鮭弁当", "パスタ弁当")
-      end
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("鮭弁当", "パスタ弁当")
     end
 
     it "提供日と弁当タイプ付きのURLを開くと、両方に一致する献立だけが表示される" do
@@ -40,11 +38,9 @@ RSpec.describe DailyMenusController, type: :request do
 
       get daily_menus_path(served_on:, bento_type: "和食")
 
-      aggregate_failures do
-        expect(response).to have_http_status(:ok)
-        expect(response.body).to include("鮭弁当")
-        expect(response.body).not_to include("パスタ弁当", "さば弁当")
-      end
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("鮭弁当")
+      expect(response.body).not_to include("パスタ弁当", "さば弁当")
     end
 
     context "絞り込み後の献立が20件を超える場合" do
@@ -60,20 +56,16 @@ RSpec.describe DailyMenusController, type: :request do
         get daily_menus_path, params: { bento_type: "和食" }
 
         document = Capybara.string(response.body)
-        aggregate_failures do
-          expect(document).to have_css("tbody tr", count: 20)
-          expect(document).to have_link("次へ", href: daily_menus_path(bento_type: "和食", page: 2))
-        end
+        expect(document).to have_css("tbody tr", count: 20)
+        expect(document).to have_link("次へ", href: daily_menus_path(bento_type: "和食", page: 2))
       end
 
       it "最後のページに残りの献立を表示する" do
         get daily_menus_path, params: { bento_type: "和食", page: 2 }
 
         document = Capybara.string(response.body)
-        aggregate_failures do
-          expect(document).to have_css("tbody tr", count: 1, text: (first_day + 20).iso8601)
-          expect(document).to have_no_link("次へ")
-        end
+        expect(document).to have_css("tbody tr", count: 1, text: (first_day + 20).iso8601)
+        expect(document).to have_no_link("次へ")
       end
     end
 
@@ -100,10 +92,8 @@ RSpec.describe DailyMenusController, type: :request do
       menu = create(:daily_menu, bento:)
 
       get daily_menus_path
-      aggregate_failures do
-        expect(response).to have_http_status(:ok)
-        expect(response.body).not_to include(bento.name)
-      end
+      expect(response).to have_http_status(:ok)
+      expect(response.body).not_to include(bento.name)
       get daily_menu_path(menu)
       expect(response).to have_http_status(:not_found)
     end

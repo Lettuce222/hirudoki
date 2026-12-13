@@ -23,10 +23,8 @@ RSpec.describe "管理者の弁当・献立・配達エリア管理", type: :sys
       expect(page).to have_css("img[alt='選択した弁当画像'][src^='blob:']")
       expect(page).to be_axe_clean.according_to(*tags)
       click_button "保存"
-      aggregate_failures "登録した弁当の価格" do
-        expect(page).to have_css("table th[scope=col]", text: "税抜価格")
-        expect(page).to have_css("table td", text: "650円")
-      end
+      expect(page).to have_css("table th[scope=col]", text: "税抜価格")
+      expect(page).to have_css("table td", text: "650円")
       click_link "編集"
       expect(page).to have_css("img[alt='焼き鮭弁当の登録画像']")
       within("nav[aria-label='パンくず']") { click_link "管理画面" }
@@ -37,10 +35,8 @@ RSpec.describe "管理者の弁当・献立・配達エリア管理", type: :sys
       fill_in "提供数上限（個）", with: 20
       click_button "保存"
       expect(page).to have_css("tr", text: /焼き鮭弁当.*20個/m)
-      aggregate_failures "日別献立一覧" do
-        expect(page).to be_axe_clean.according_to(*tags)
-        expect(page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")).to be(true)
-      end
+      expect(page).to be_axe_clean.according_to(*tags)
+      expect(page.evaluate_script("document.documentElement.scrollWidth <= window.innerWidth")).to be(true)
     end
 
     it "#{device}で弁当の削除確認を閉じて販売中のチェックを外すと、一覧に非販売と表示される" do
