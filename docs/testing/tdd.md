@@ -20,6 +20,27 @@
 
 PDFで指定されたmodel specとsystem specは実業務の実装とともに書く。requestだけで置き換えない。中身のないモデルをテスト種別を満たす目的で作らない。
 
+## スペックの設計とレビュー
+
+[ADR 0027](../adr/0027-organize-specs-by-behavior.md) に沿い、業務ルールはmodel、認可とHTTP応答はrequest、実際の画面操作と連携はsystemで確認する。
+
+1. `bundle exec rspec spec/system --dry-run --format documentation` で、例の名前から条件、操作、期待結果が分かるか読む。これは動作確認にはならない。
+2. 途中の操作を分けると見逃す不具合を考える。設定から生成した注文が本人の注文履歴に載ることは一緒に通す。設定の無効化は保存済みの設定から始める。
+3. 遷移できなければその時点で止める。到達した画面で独立に確認できる期待値は次のようにまとめる。
+
+```ruby
+expect(page).to have_current_path(profile_path)
+within("li", text: "2028-02-29 提供") do
+  aggregate_failures "確定した注文" do
+    expect(page).to have_text("2個")
+    expect(page).to have_text("1,404円")
+    expect(page).to have_text("駅前一丁目3番地")
+  end
+end
+```
+
+分割・移動したときは、元の例が保証していた画面やエラーの確認がどこに残ったかを照合する。ブラウザ操作が増える場合は変更前後で同じ条件の `bundle exec rspec spec/system --profile 10` を比較し、全RSpecとCIの結果も確認する。
+
 ## テストデータ・時刻・ブラウザ
 
 - FactoryBotの明示的なfactoryを用意する。通常は必要な関連だけ作成し、本番seedには依存しない。
