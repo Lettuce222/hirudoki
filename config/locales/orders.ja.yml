@@ -1,4 +1,9 @@
 ja:
+  orders:
+    statuses:
+      ordered: 注文済
+      received: 受取済
+      cancelled: キャンセル済
   activerecord:
     attributes:
       order:

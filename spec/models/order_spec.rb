@@ -52,18 +52,6 @@ RSpec.describe Order, type: :model do
     end
   end
 
-  it "注文状態は英語名で操作し、データベースには対応する日本語を保存する" do
-    travel_to(Time.utc(2028, 2, 28)) do
-      order = order_for
-      expect(order.confirm).to be(true)
-      { ordered: "注文済", received: "受取済", cancelled: "キャンセル済" }.each do |key, label|
-        order.update!(status: key)
-        expect(order.reload.status).to eq(key.to_s)
-        expect(order.status_before_type_cast).to eq(label)
-      end
-    end
-  end
-
   it "割引後の小計を0円以上とし、合計に対する消費税の端数を切り捨てる" do
     expect(described_class.total_for(unit_price: 500, unit_discount: 50, quantity: 2)).to eq(972)
     expect(described_class.total_for(unit_price: 30, unit_discount: 50, quantity: 2)).to eq(0)

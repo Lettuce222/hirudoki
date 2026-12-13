@@ -9,7 +9,7 @@ class Order < ApplicationRecord
   belongs_to :recurring_order_setting, optional: true
   has_one :review, dependent: :restrict_with_error
 
-  enum :status, { ordered: "注文済", received: "受取済", cancelled: "キャンセル済" }, validate: true
+  enum :status, { ordered: :ordered, received: :received, cancelled: :cancelled }, validate: true
 
   scope :desc_by_created_at, -> { order(created_at: :desc, id: :desc) }
   scope :served_on, ->(dates) { joins(:daily_menu).where(daily_menus: { served_on: dates }) }

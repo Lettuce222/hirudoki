@@ -4,7 +4,7 @@
     <h2><%= @order.daily_menu.bento.name %></h2>
     <dl class="order-details">
       <div><dt>提供日</dt><dd><%= @order.daily_menu.served_on.iso8601 %></dd></div>
-      <div><dt>状態</dt><dd><%= Order.statuses.fetch(@order.status) %></dd></div>
+      <div><dt>状態</dt><dd><%= t(@order.status, scope: "orders.statuses") %></dd></div>
       <div><dt>個数</dt><dd><%= @order.quantity %>個</dd></div>
       <div><dt>合計</dt><dd>税込<%= number_with_delimiter(@order.total_amount) %>円</dd></div>
       <div class="order-details-wide"><dt>配達先</dt><dd><%= @order.delivery_area.name %> <%= @order.delivery_address %></dd></div>
