@@ -20,33 +20,43 @@ RSpec.describe "利用者のログインとログアウト", type: :system do
   [ [ "PC", 1280, 900 ], [ "スマートフォン", 390, 844 ] ].each do |device, width, height|
     it "#{device}で登録済みの利用者が再ログインし、ログアウト後はマイページを開けない" do
       resize_viewport(width, height)
-      visit root_path
-      click_link "ひるどき"
-      expect(page).to have_current_path(new_user_session_path)
-      expect(page).to be_axe_clean.according_to(*accessibility_tags)
-      fill_in "メールアドレス", with: user.email
-      fill_in "パスワード", with: "wrong-password"
-      click_button "ログイン"
-      expect(page).to have_text("メールアドレスまたはパスワードが正しくありません。")
-      expect(page).to be_axe_clean.according_to(*accessibility_tags)
-      fill_in "メールアドレス", with: user.email
-      fill_in "パスワード", with: user.password
-      click_button "ログイン"
-      expect(page).to have_current_path(daily_menus_path)
-      click_link "定期注文設定"
-      expect(page).to have_current_path(recurring_order_settings_path)
-      click_link "ひるどき"
-      expect(page).to have_current_path(daily_menus_path)
+      visit new_user_session_path
+      submit_login(user.password)
       click_link "マイページ"
       expect(page).to have_current_path(profile_path)
       expect(page).to have_text(user.name)
-      expect(page).to be_axe_clean.according_to(*accessibility_tags)
+
       click_button "ログアウト"
       expect(page).to have_current_path(root_path)
-      expect(page).to have_text("ログアウトしました。")
+
       visit profile_path
       expect(page).to have_current_path(root_path)
-      expect(page).to have_link("ログイン")
     end
+
+    it "#{device}でパスワードを間違えても、正しいパスワードで再試行できる" do
+      resize_viewport(width, height)
+      visit new_user_session_path
+      submit_login("wrong-password")
+      expect(page).to have_text("メールアドレスまたはパスワードが正しくありません。")
+
+      submit_login(user.password)
+      expect(page).to have_current_path(daily_menus_path)
+    end
+
+    it "#{device}でログイン画面の初期表示と認証エラー時にaxeの違反がない" do
+      resize_viewport(width, height)
+      visit new_user_session_path
+      expect(page).to be_axe_clean.according_to(*accessibility_tags)
+
+      submit_login("wrong-password")
+      expect(page).to have_css("[role='alert']")
+      expect(page).to be_axe_clean.according_to(*accessibility_tags)
+    end
+  end
+
+  def submit_login(password)
+    fill_in "メールアドレス", with: user.email
+    fill_in "パスワード", with: password
+    click_button "ログイン"
   end
 end

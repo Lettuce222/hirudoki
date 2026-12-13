@@ -27,7 +27,7 @@
       <% if controller_path.start_with?("admin/") %>
         <%= link_to "ひるどき　管理画面", admin_root_path %>
       <% else %>
-        <% brand_path = user_signed_in? ? daily_menus_path : new_user_session_path %>
+        <% brand_path = user_signed_in? ? daily_menus_path : root_path %>
         <%= link_to brand_path, class: "site-brand" do %>
           <span class="site-brand-mark" aria-hidden="true"></span>
           <span>ひるどき</span>
