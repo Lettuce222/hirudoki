@@ -1,23 +1,17 @@
-<% unavailable_message = order_unavailable_message(@menu) %>
-<% navigation = render "shared/breadcrumbs", items: [ [ "献立一覧", daily_menus_path ], [ @menu.bento.name, daily_menu_path(@menu) ] ] unless unavailable_message %>
+<% navigation = render "shared/breadcrumbs", items: [ [ "献立一覧", daily_menus_path ], [ "注文手続き" ] ] %>
 <%= render layout: "shared/page", locals: { title: "注文手続き", navigation:, width: :form } do %>
-  <% if unavailable_message %>
-    <p role="alert"><%= unavailable_message %></p>
-    <%= link_to "献立一覧に戻る", daily_menus_path %>
-  <% else %>
-    <% remaining = @menu.remaining_quantity %>
-    <p><strong><%= @menu.bento.name %></strong><br><%= @menu.served_on %> 提供・残り<%= remaining %>個</p>
-    <%= render "shared/form_errors", record: @order %>
-    <% if remaining.positive? && @areas.any? %>
-      <p>個数と配達先を指定してください。代金は月末締めの請求書払いです。</p>
-      <%= form_with model: [@menu, @order], class: "ui-form" do |form| %>
-        <%= form.select :quantity, order_quantity_options(unit_price: @menu.bento.price, remaining:) %>
-        <%= form.select :delivery_area_id, @areas.map { |area| [ area.name, area.id ] }, { include_blank: "選択してください" }, label: "配達エリア", required: true %>
-        <%= form.text_field :delivery_address, required: true, autocomplete: "street-address" %>
-        <div class="ui-form-actions"><%= form.submit "注文確定" %></div>
-      <% end %>
-    <% else %>
-      <p>現在、この献立の注文を受け付けていません。</p>
+  <% remaining = @menu.remaining_quantity %>
+  <p><strong><%= @menu.bento.name %></strong><br><%= @menu.served_on %> 提供・残り<%= remaining %>個</p>
+  <%= render "shared/form_errors", record: @order %>
+  <% if remaining.positive? && @areas.any? %>
+    <p>個数と配達先を指定してください。代金は月末締めの請求書払いです。</p>
+    <%= form_with model: [@menu, @order], class: "ui-form" do |form| %>
+      <%= form.select :quantity, order_quantity_options(unit_price: @menu.bento.price, remaining:) %>
+      <%= form.select :delivery_area_id, @areas.map { |area| [ area.name, area.id ] }, { include_blank: "選択してください" }, label: "配達エリア", required: true %>
+      <%= form.text_field :delivery_address, required: true, autocomplete: "street-address" %>
+      <div class="ui-form-actions"><%= form.submit "注文確定" %></div>
     <% end %>
+  <% else %>
+    <p>現在、この献立の注文を受け付けていません。</p>
   <% end %>
 <% end %>

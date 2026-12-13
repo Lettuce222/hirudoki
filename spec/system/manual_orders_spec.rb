@@ -18,10 +18,9 @@ RSpec.describe "手動注文", type: :system do
 
       menu.bento.update!(on_sale: false)
       click_button "注文確定"
-      expect(page).to have_text("お弁当の販売が終了したため、注文できませんでした。")
-      expect(page).to have_no_button("注文確定")
+      expect(page).to have_css("[role=alert]", text: "この弁当は販売を終了しました。")
       expect(page).to be_axe_clean.according_to(:wcag2a, :wcag2aa, :wcag21aa, :wcag22aa)
-      click_link "献立一覧に戻る"
+      within("nav[aria-label='パンくず']") { click_link "献立一覧" }
       expect(page).to have_current_path(daily_menus_path)
       expect(page).to have_text("条件に合う献立はありません。")
     end
