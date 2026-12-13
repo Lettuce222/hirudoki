@@ -18,16 +18,19 @@ RSpec.describe "利用者のログインとログアウト", type: :system do
   end
 
   [ [ "PC", 1280, 900 ], [ "スマートフォン", 390, 844 ] ].each do |device, width, height|
-    it "#{device}で登録済みの利用者が再ログインし、ログアウト後はマイページを開けない" do
+    it "#{device}で献立一覧からログアウトするとマイページへの再訪時にログイン画面が開く" do
       resize_viewport(width, height)
       visit new_user_session_path
       submit_login(user.password)
-      click_link "マイページ"
-      expect(page).to have_current_path(profile_path)
-      expect(page).to have_text(user.name)
+      expect(page).to have_current_path(daily_menus_path)
 
-      click_button "ログアウト"
+      within("header") do
+        click_button "アカウントメニュー"
+        click_button "ログアウト"
+      end
+
       expect(page).to have_current_path(root_path)
+      expect(page).to have_no_button("アカウントメニュー")
 
       visit profile_path
       expect(page).to have_current_path(new_user_session_path)
@@ -52,6 +55,51 @@ RSpec.describe "利用者のログインとログアウト", type: :system do
 
       submit_login(user.password)
       expect(page).to have_current_path(daily_menus_path)
+    end
+
+    it "#{device}でヘッダーのメニューからマイページを開ける" do
+      resize_viewport(width, height)
+      visit new_user_session_path
+      submit_login(user.password)
+      expect(page).to have_current_path(daily_menus_path)
+
+      within("header") do
+        click_button "アカウントメニュー"
+        click_link "マイページ"
+      end
+
+      expect(page).to have_current_path(profile_path)
+      expect(page).to have_text(user.name)
+
+      within("main") do
+        expect(page).to have_no_button("ログアウト")
+      end
+    end
+
+    it "#{device}でキーボードを使ってメニューを開閉できる" do
+      resize_viewport(width, height)
+      visit new_user_session_path
+      submit_login(user.password)
+      expect(page).to have_current_path(daily_menus_path)
+
+      within("header") do
+        expect(page).to have_no_link("マイページ")
+        expect(page).to have_no_button("ログアウト")
+
+        find_button("アカウントメニュー").send_keys(:enter)
+
+        expect(page).to have_link("マイページ")
+        expect(page).to have_button("ログアウト")
+        expect(page).to be_axe_clean.according_to(*accessibility_tags)
+
+        page.send_keys(:tab)
+        expect(page).to have_css("a:focus", text: "マイページ")
+        page.send_keys(:escape)
+
+        expect(page).to have_css("button:focus", text: "アカウントメニュー")
+        expect(page).to have_no_link("マイページ")
+        expect(page).to have_no_button("ログアウト")
+      end
     end
 
     it "#{device}でログイン画面の初期表示と認証エラー時にaxeの違反がない" do

@@ -21,44 +21,68 @@ body { margin: 0; color: #233b30; background: #f5f7f4; font: 1rem/1.7 system-ui,
   .content { margin-block: 1.4rem 2rem; padding-inline: 1rem; }
 }
 
-.site-header .site-profile-link {
+.site-menu-button {
+  anchor-name: --menu-button;
   display: grid;
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
-  border: 1px solid #d8e1d9;
-  border-radius: 50%;
+  border: 1px solid #cddbd1;
+  border-radius: .75rem;
+  background: #fff;
+  color: var(--action-color);
+  cursor: pointer;
 }
 
-.site-header .site-profile-link:hover { background: #eef4ee; }
+.site-menu-button:hover,
+.site-menu-button:has(+ .site-menu:popover-open) { border-color: #8da99a; }
 
-.site-profile-icon {
-  position: relative;
-  width: 1.5rem;
-  height: 1.5rem;
+.site-menu-icon {
+  width: 1.25rem;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  box-shadow: 0 -6px, 0 6px;
 }
 
-.site-profile-icon::before, .site-profile-icon::after {
-  content: "";
+.site-menu {
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  border: 2px solid currentColor;
+  position-anchor: --menu-button;
+  inset: 4.25rem max(1.25rem, (100% - 68rem) / 2) auto auto;
+  margin: 0;
+  width: min(12.5rem, 100% - 2rem);
+  padding: .375rem;
+  border: 1px solid #d4dfd6;
+  border-radius: .875rem;
+  background: #fff;
+  color: #233b30;
+  box-shadow: 0 10px 26px rgb(22 55 38 / 12%);
 }
 
-.site-profile-icon::before {
-  top: .1rem;
-  width: .55rem;
-  height: .55rem;
-  border-radius: 50%;
+@media (max-width: 480px) {
+  .site-menu { right: .75rem; }
 }
 
-.site-profile-icon::after {
-  bottom: .08rem;
-  width: 1.1rem;
-  height: .62rem;
-  border-radius: .65rem .65rem .2rem .2rem;
+.site-menu {
+  top: calc(anchor(bottom) + .5rem);
+  right: anchor(right);
 }
+
+.site-header .site-menu :is(a, button) {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: .5rem .875rem;
+  border-radius: .5rem;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.site-menu form { border-top: 1px solid #e0e8e1; }
+.site-menu :is(a, button):is(:hover, :focus-visible) { background: #edf4ee; }
 
 .site-user-nav {
   display: flex;
