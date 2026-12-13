@@ -20,7 +20,7 @@ class RecurringOrderSetting < ApplicationRecord
   def active_delivery_area
     return unless new_record? || will_save_change_to_delivery_area_id?
 
-    area = delivery_area_id ? DeliveryArea.lock("FOR SHARE").find_by(id: delivery_area_id) : delivery_area
-    errors.add(:delivery_area, "は受付を終了しました。") if area && !area.active?
+    selected_delivery_area = delivery_area_id ? DeliveryArea.lock("FOR SHARE").find_by(id: delivery_area_id) : delivery_area
+    errors.add(:delivery_area, "は受付を終了しました。") if selected_delivery_area && !selected_delivery_area.active?
   end
 end

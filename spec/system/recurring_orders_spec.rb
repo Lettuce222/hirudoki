@@ -4,7 +4,7 @@ RSpec.describe "定期注文の設定と生成", type: :system do
   include Warden::Test::Helpers
 
   let(:user) { create(:user) }
-  let(:area) { create(:delivery_area, name: "駅前") }
+  let(:delivery_area) { create(:delivery_area, name: "駅前") }
   let(:served_on) { Date.new(2028, 2, 29) }
   let(:accessibility_tags) { %i[wcag2a wcag2aa wcag21a wcag21aa wcag22aa] }
 
@@ -15,7 +15,7 @@ RSpec.describe "定期注文の設定と生成", type: :system do
     it "#{device}で利用者が保存した設定から管理者が定期注文を生成すると、利用者の注文履歴に個数と配達先が反映される" do
       create(:daily_menu, served_on:)
       # 生成結果のスキップ一覧もaxeで確認する。
-      create(:recurring_order_setting, delivery_area: area, bento_type: "洋食")
+      create(:recurring_order_setting, delivery_area:, bento_type: "洋食")
       resize_viewport(width, height)
       login_as(user, scope: :user)
       visit daily_menus_path
@@ -25,7 +25,7 @@ RSpec.describe "定期注文の設定と生成", type: :system do
       select "火曜日", from: "曜日"
       select "和食", from: "弁当タイプ"
       select "2", from: "個数"
-      select area.name, from: "配達エリア"
+      select delivery_area.name, from: "配達エリア"
       fill_in "配達先住所", with: "駅前一丁目3番地"
       expect(page.evaluate_script("document.documentElement.scrollWidth")).to be <= width
       expect(page).to be_axe_clean.according_to(*accessibility_tags)
@@ -53,7 +53,7 @@ RSpec.describe "定期注文の設定と生成", type: :system do
     end
 
     it "#{device}で有効な定期注文設定を無効にすると、一覧の状態が無効に変わる" do
-      create(:recurring_order_setting, user:, delivery_area: area, quantity: 2)
+      create(:recurring_order_setting, user:, delivery_area:, quantity: 2)
       resize_viewport(width, height)
       login_as(user, scope: :user)
       visit recurring_order_settings_path

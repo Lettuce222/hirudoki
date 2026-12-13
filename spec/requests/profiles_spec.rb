@@ -32,9 +32,9 @@ RSpec.describe ProfilesController, type: :request do
     end
 
     it "別の利用者の注文を表示しない" do
-      menu = create(:daily_menu, served_on: Date.new(2028, 2, 29))
+      daily_menu = create(:daily_menu, served_on: Date.new(2028, 2, 29))
       travel_to(Time.utc(2028, 2, 28)) do
-        create(:order, daily_menu: menu, delivery_address: "駅前一丁目")
+        create(:order, daily_menu:, delivery_address: "駅前一丁目")
       end
 
       get profile_path

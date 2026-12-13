@@ -33,8 +33,8 @@ class Bento < ApplicationRecord
   def bento_type_available_on_offered_dates
     DailyMenu.with_schedule_lock do
       offered_dates = daily_menus.select(:served_on)
-      other_menus = DailyMenu.with_bento_type(bento_type).where(served_on: offered_dates).where.not(bento_id: id)
-      errors.add(:bento_type, "はこの弁当の提供日にすでに登録されています") if other_menus.exists?
+      other_daily_menus = DailyMenu.with_bento_type(bento_type).where(served_on: offered_dates).where.not(bento_id: id)
+      errors.add(:bento_type, "はこの弁当の提供日にすでに登録されています") if other_daily_menus.exists?
     end
   end
 end

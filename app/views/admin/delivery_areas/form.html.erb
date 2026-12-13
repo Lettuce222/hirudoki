@@ -2,7 +2,7 @@
 <% delete_action = render("admin/shared/delete", record: @delivery_area) if @delivery_area.persisted? %>
 <%= render layout: "admin/shared/page", locals: { title: "配達エリアの#{action}", section: "配達エリア", index_path: admin_delivery_areas_path, current: action, width: :form, primary_action: delete_action } do %>
   <%= render "shared/form_errors", record: @delivery_area %>
-  <%= form_with model: [:admin, @delivery_area], class: "ui-form" do |form| %>
+  <%= form_with model: [ :admin, @delivery_area ], class: "ui-form" do |form| %>
     <%= form.text_field :name, required: true %>
     <div>
       <%= form.text_field :postal_code, inputmode: "numeric", pattern: "[0-9]{7}", maxlength: 7, required: true, aria: { describedby: "postal-format" } %>

@@ -24,8 +24,8 @@ RSpec.describe Bento, type: :model do
     other = create(:daily_menu, bento: create(:bento, name: bento.name), served_on: date + 2)
     expect(bento.average_rating).to be_nil
 
-    reviews = [ [ first, 5 ], [ first, 3 ], [ second, 1 ], [ other, 5 ] ].map do |menu, rating|
-      order = create(:order, daily_menu: menu)
+    reviews = [ [ first, 5 ], [ first, 3 ], [ second, 1 ], [ other, 5 ] ].map do |daily_menu, rating|
+      order = create(:order, daily_menu:)
       order.received!
       order.create_review!(rating:)
     end

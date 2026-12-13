@@ -19,22 +19,22 @@ RSpec.describe Admin::ProductionAndDeliveryListsController, type: :request do
     before { sign_in create(:administrator) }
 
     it "指定日の有効な注文を弁当別に合計し、配送先を注文別に表示する" do
-      menu = create(:daily_menu, served_on:)
+      daily_menu = create(:daily_menu, served_on:)
       order = travel_to(Time.zone.local(2028, 2, 28, 9)) do
-        cancelled = create(:order, daily_menu: menu, quantity: 3, delivery_address: "取り消し済みの住所")
+        cancelled = create(:order, daily_menu:, quantity: 3, delivery_address: "取り消し済みの住所")
         cancelled.cancelled!
-        create(:order, daily_menu: menu, quantity: 1)
+        create(:order, daily_menu:, quantity: 1)
         create(:order, daily_menu: create(:daily_menu, served_on: served_on.next_day), delivery_address: "翌日の住所")
-        create(:order, daily_menu: menu, quantity: 2)
+        create(:order, daily_menu:, quantity: 2)
       end
 
       get admin_production_and_delivery_list_path(served_on:)
 
       page = Nokogiri::HTML(response.body)
-      expect(page.at_css("[aria-label='製造リスト']").text).to include(menu.bento.name, "3個")
+      expect(page.at_css("[aria-label='製造リスト']").text).to include(daily_menu.bento.name, "3個")
       deliveries = page.at_css("[aria-label='配達リスト']")
       expect(deliveries.css("tbody tr").size).to eq(2)
-      expect(deliveries.text).to include(order.delivery_area.name, order.delivery_address, order.user.phone, menu.bento.name, "2個")
+      expect(deliveries.text).to include(order.delivery_area.name, order.delivery_address, order.user.phone, daily_menu.bento.name, "2個")
       expect(deliveries.text).not_to include("取り消し済みの住所", "翌日の住所")
     end
 

@@ -7,8 +7,8 @@ RSpec.describe "管理者ログイン", type: :system do
   [ [ "PC", 1280, 900 ], [ "スマートフォン", 390, 844 ] ].each do |device, width, height|
     it "#{device}で利用者と管理者のログイン後の戻り先を別々に保持する" do
       resize_viewport(width, height)
-      menus = daily_menus_path(served_on: "2028-02-29")
-      visit menus
+      filtered_daily_menus_path = daily_menus_path(served_on: "2028-02-29")
+      visit filtered_daily_menus_path
       expect(page).to have_current_path(new_user_session_path)
 
       visit admin_orders_path(page: 2)
@@ -19,7 +19,7 @@ RSpec.describe "管理者ログイン", type: :system do
 
       visit new_user_session_path
       submit_login(create(:user))
-      expect(page).to have_current_path(menus)
+      expect(page).to have_current_path(filtered_daily_menus_path)
     end
 
     it "#{device}で管理画面にログインし、ログアウト後に再訪すると管理者ログインに戻る" do

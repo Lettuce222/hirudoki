@@ -40,11 +40,11 @@ RSpec.describe DailyMenusController, type: :request do
     end
 
     it "受付開始前の献立は提供日と弁当タイプを指定しても一覧に出ない" do
-      menu = create(:daily_menu, served_on: Date.new(2028, 3, 15), bento: create(:bento, bento_type: "和食"))
+      daily_menu = create(:daily_menu, served_on: Date.new(2028, 3, 15), bento: create(:bento, bento_type: "和食"))
 
-      get daily_menus_path(served_on: menu.served_on, bento_type: "和食")
+      get daily_menus_path(served_on: daily_menu.served_on, bento_type: "和食")
       expect(response.body).to include("全0件", "条件に合う献立はありません。")
-      expect(response.body).not_to include(menu.bento.name)
+      expect(response.body).not_to include(daily_menu.bento.name)
     end
 
     it "同じ弁当は共通の詳細と提供日ごとの注文手続きにリンクする" do
@@ -54,9 +54,9 @@ RSpec.describe DailyMenusController, type: :request do
 
       document = Capybara.string(response.body)
       expect(document).to have_link(first.bento.name, href: bento_path(first.bento), count: 2)
-      [ first, second ].each do |menu|
-        row = document.find("tbody tr", text: menu.served_on.iso8601)
-        expect(row).to have_link("注文手続き", href: new_daily_menu_order_path(menu))
+      [ first, second ].each do |daily_menu|
+        row = document.find("tbody tr", text: daily_menu.served_on.iso8601)
+        expect(row).to have_link("注文手続き", href: new_daily_menu_order_path(daily_menu))
       end
     end
 
@@ -103,8 +103,8 @@ RSpec.describe DailyMenusController, type: :request do
     end
 
     it "確定した注文の個数を引いた残数が献立一覧に表示される" do
-      menu = create(:daily_menu, served_on: Date.new(2028, 2, 29), capacity: 3)
-      create(:order, daily_menu: menu, user:, quantity: 2)
+      daily_menu = create(:daily_menu, served_on: Date.new(2028, 2, 29), capacity: 3)
+      create(:order, daily_menu:, user:, quantity: 2)
       get daily_menus_path
 
       expect(Capybara.string(response.body)).to have_css("tbody td", text: "1個", exact_text: true)

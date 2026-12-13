@@ -9,16 +9,16 @@ RSpec.describe DailyMenu, type: :model do
 
   it "販売中の献立を指定された提供日・弁当タイプだけで絞り込める" do
     travel_to Time.zone.local(2028, 2, 28, 9)
-    salmon_menu = create(:daily_menu, served_on:, bento: salmon)
-    next_day_menu = create(:daily_menu, served_on: served_on.tomorrow, bento: salmon)
+    salmon_daily_menu = create(:daily_menu, served_on:, bento: salmon)
+    next_day_daily_menu = create(:daily_menu, served_on: served_on.tomorrow, bento: salmon)
     western = create(:daily_menu, served_on:, bento: pasta)
     saba.update!(on_sale: false)
     create(:daily_menu, served_on: served_on.yesterday, bento: saba)
 
-    menus = described_class.on_sale
-    expect(menus.filtered_by(served_on: "", bento_type: "")).to contain_exactly(salmon_menu, next_day_menu, western)
-    expect(menus.filtered_by(served_on:)).to contain_exactly(salmon_menu, western)
-    expect(menus.filtered_by(bento_type: "和食")).to contain_exactly(salmon_menu, next_day_menu)
+    daily_menus = described_class.on_sale
+    expect(daily_menus.filtered_by(served_on: "", bento_type: "")).to contain_exactly(salmon_daily_menu, next_day_daily_menu, western)
+    expect(daily_menus.filtered_by(served_on:)).to contain_exactly(salmon_daily_menu, western)
+    expect(daily_menus.filtered_by(bento_type: "和食")).to contain_exactly(salmon_daily_menu, next_day_daily_menu)
   end
 
   it "販売中の献立は日本時間で14日先までとし、当日分を10時ちょうどに一覧から外す" do
@@ -37,12 +37,12 @@ RSpec.describe DailyMenu, type: :model do
   end
 
   it "日本時間の午前0時に、14日先になった献立の受付を開始する" do
-    menu = create(:daily_menu, served_on: served_on + 14, bento: salmon)
+    daily_menu = create(:daily_menu, served_on: served_on + 14, bento: salmon)
 
     travel_to Time.utc(2028, 2, 28, 14, 59, 59)
     expect(described_class.on_sale).to be_empty
     travel 1.second
-    expect(described_class.on_sale).to contain_exactly(menu)
+    expect(described_class.on_sale).to contain_exactly(daily_menu)
   end
 
   it "提供数上限は0以上の整数に限る" do
@@ -65,35 +65,35 @@ RSpec.describe DailyMenu, type: :model do
   end
 
   it "弁当のタイプ変更を献立へ反映し、同日にタイプが重なる変更を拒む" do
-    menu = create(:daily_menu, served_on:, bento: salmon)
+    daily_menu = create(:daily_menu, served_on:, bento: salmon)
     create(:daily_menu, served_on:, bento: pasta)
     expect(salmon.update(bento_type: "洋食")).to be(false)
     salmon.update!(bento_type: "中華")
-    expect(menu.reload.bento.bento_type).to eq("中華")
+    expect(daily_menu.reload.bento.bento_type).to eq("中華")
     expect(described_class.column_names).not_to include("category", "bento_type")
     expect(build(:daily_menu, served_on:, bento: saba)).to be_valid
   end
 
   it "弁当を読み込んだ後にタイプが変更された場合も現在のタイプで検証する" do
-    menu = build(:daily_menu, served_on:, bento: pasta)
+    daily_menu = build(:daily_menu, served_on:, bento: pasta)
     Bento.find(pasta.id).update!(bento_type: "和食")
     create(:daily_menu, served_on:, bento: salmon)
-    expect(menu.save).to be(false)
-    expect(menu.errors[:bento]).to be_present
+    expect(daily_menu.save).to be(false)
+    expect(daily_menu.errors[:bento]).to be_present
   end
 
   it "先に別の弁当に差し替えられた献立を古い画面から移動しても重複を作らない" do
-    menu = create(:daily_menu, served_on:, bento: salmon)
-    previous = described_class.find(menu.id)
-    menu.update!(bento: pasta)
+    daily_menu = create(:daily_menu, served_on:, bento: salmon)
+    previous = described_class.find(daily_menu.id)
+    daily_menu.update!(bento: pasta)
     another_pasta = create(:bento, bento_type: "洋食")
     create(:daily_menu, bento: another_pasta, served_on: served_on.tomorrow)
     expect(previous.update(served_on: served_on.tomorrow)).to be(false)
-    expect(menu.reload.served_on).to eq(served_on)
+    expect(daily_menu.reload.served_on).to eq(served_on)
   end
 
   context "手動注文がある献立の提供日を変更する場合" do
-    let(:menu) { create(:daily_menu, served_on:, bento: salmon) }
+    let(:daily_menu) { create(:daily_menu, served_on:, bento: salmon) }
     let(:destination) { create(:daily_menu, served_on: served_on.tomorrow, bento: pasta) }
     let(:user) { create(:user) }
 
@@ -101,21 +101,21 @@ RSpec.describe DailyMenu, type: :model do
       travel_to(Time.zone.local(2028, 2, 28, 9)) { example.run }
     end
 
-    before { create(:order, daily_menu: menu, user:, quantity: 2) }
+    before { create(:order, daily_menu:, user:, quantity: 2) }
 
     it "移動先で同じ利用者の注文が合計3個を超える場合は提供日を変えられない" do
       create(:order, daily_menu: destination, user:, quantity: 2)
 
-      expect(menu.update(served_on: destination.served_on)).to be(false)
-      expect(menu.errors[:served_on]).to include("の変更先で同じ利用者の注文が合計3個を超えます")
-      expect(menu.reload.served_on).to eq(served_on)
+      expect(daily_menu.update(served_on: destination.served_on)).to be(false)
+      expect(daily_menu.errors[:served_on]).to include("の変更先で同じ利用者の注文が合計3個を超えます")
+      expect(daily_menu.reload.served_on).to eq(served_on)
     end
 
     it "キャンセル済みを除いた注文が移動先で合計3個なら提供日を変更できる" do
       create(:order, daily_menu: destination, user:, quantity: 2).cancelled!
       create(:order, daily_menu: destination, user:, quantity: 1)
 
-      expect(menu.update(served_on: destination.served_on)).to be(true)
+      expect(daily_menu.update(served_on: destination.served_on)).to be(true)
       expect(user.orders.not_cancelled.served_on(destination.served_on).sum(:quantity)).to eq(3)
     end
   end
@@ -124,34 +124,34 @@ RSpec.describe DailyMenu, type: :model do
     include ConcurrentWrites
     self.use_transactional_tests = false
 
-    let(:menu) { create(:daily_menu, served_on:, bento: salmon) }
+    let(:daily_menu) { create(:daily_menu, served_on:, bento: salmon) }
     let(:destination) { create(:daily_menu, served_on: served_on.tomorrow, bento: pasta) }
     let(:user) { create(:user) }
-    let(:area) { create(:delivery_area) }
+    let(:delivery_area) { create(:delivery_area) }
 
     around do |example|
       travel_to(Time.zone.local(2028, 2, 28, 9)) { example.run }
     end
 
-    before { create(:order, daily_menu: menu, user:, delivery_area: area, quantity: 2) }
+    before { create(:order, daily_menu:, user:, delivery_area:, quantity: 2) }
 
     after do
       Order.where(user:).delete_all
-      menu.destroy!
+      daily_menu.destroy!
       destination.destroy!
       salmon.destroy!
       pasta.destroy!
       user.destroy!
-      area.destroy!
+      delivery_area.destroy!
     end
 
     it "先行した注文を含めると同日合計が3個を超える献立の移動を拒否する" do
-      moved = race(-> { create(:order, daily_menu: destination, user:, delivery_area: area, quantity: 2) }) do
-        menu.update(served_on: destination.served_on)
+      moved = race(-> { create(:order, daily_menu: destination, user:, delivery_area:, quantity: 2) }) do
+        daily_menu.update(served_on: destination.served_on)
       end
 
       expect(moved).to be(false)
-      expect(menu.reload.served_on).to eq(served_on)
+      expect(daily_menu.reload.served_on).to eq(served_on)
     end
   end
 

@@ -17,8 +17,8 @@ class RecurringOrderGeneration
     return false unless valid?
     return true unless RecurringOrderSetting::WEEKDAYS.cover?(served_on.wday)
 
-    RecurringOrderSetting.active.where(weekday: served_on.wday).find_each do |setting|
-      generate_for(setting)
+    RecurringOrderSetting.active.where(weekday: served_on.wday).find_each do |recurring_order_setting|
+      generate_for(recurring_order_setting)
     end
     true
   end
@@ -31,26 +31,28 @@ class RecurringOrderGeneration
     end
   end
 
-  def generate_for(setting)
-    user = setting.user
+  def generate_for(recurring_order_setting)
+    user = recurring_order_setting.user
     user.with_lock do
       Order.uncached do
-        setting.lock!
-        next unless setting.active? && setting.weekday == served_on.wday
+        recurring_order_setting.lock!
+        next unless recurring_order_setting.active? && recurring_order_setting.weekday == served_on.wday
 
-        if setting.orders.exists?(recurring_served_on: served_on)
+        if recurring_order_setting.orders.exists?(recurring_served_on: served_on)
           skip(user, "この対象日は生成済みです。")
           next
         end
 
-        menu = DailyMenu.on_sale.with_bento_type(setting.bento_type).find_by(served_on:)
-        unless menu
+        daily_menu = DailyMenu.on_sale.with_bento_type(recurring_order_setting.bento_type).find_by(served_on:)
+        unless daily_menu
           skip(user, "販売中の献立がありません。")
           next
         end
 
-        order = user.orders.build(daily_menu: menu, recurring_order_setting: setting, recurring_served_on: served_on,
-          delivery_area: setting.delivery_area, delivery_address: setting.delivery_address, quantity: setting.quantity)
+        order = user.orders.build(daily_menu:, recurring_order_setting:, recurring_served_on: served_on,
+          delivery_area: recurring_order_setting.delivery_area,
+          delivery_address: recurring_order_setting.delivery_address,
+          quantity: recurring_order_setting.quantity)
         if order.confirm
           orders << order
         else

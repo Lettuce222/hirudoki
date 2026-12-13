@@ -1,11 +1,11 @@
-<% title = @setting.persisted? ? "定期注文設定の編集" : "定期注文設定の登録" %>
+<% title = @recurring_order_setting.persisted? ? "定期注文設定の編集" : "定期注文設定の登録" %>
 <%= render layout: "shared/page", locals: { title:, navigation: link_to("定期注文設定一覧", recurring_order_settings_path), width: :form } do %>
-  <%= render "shared/form_errors", record: @setting %>
-  <%= form_with model: @setting, class: "ui-form" do |form| %>
+  <%= render "shared/form_errors", record: @recurring_order_setting %>
+  <%= form_with model: @recurring_order_setting, class: "ui-form" do |form| %>
     <%= form.select :weekday, weekday_options, { prompt: "曜日を選択" }, required: true %>
     <%= form.select :bento_type, Bento::BENTO_TYPES, { prompt: "タイプを選択" }, required: true %>
     <%= form.select :quantity, 1..Order::DAILY_LIMIT, {}, required: true %>
-    <%= form.select :delivery_area_id, delivery_area_options(@areas), { prompt: "配達エリアを選択" }, label: "配達エリア", required: true %>
+    <%= form.select :delivery_area_id, delivery_area_options(@delivery_areas), { prompt: "配達エリアを選択" }, label: "配達エリア", required: true %>
     <%= form.text_field :delivery_address, required: true, autocomplete: "street-address" %>
     <%= form.select :active, [ [ "有効", true ], [ "無効", false ] ] %>
     <div class="ui-form-actions"><%= form.submit "保存" %></div>

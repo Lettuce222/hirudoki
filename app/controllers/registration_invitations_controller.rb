@@ -9,8 +9,8 @@ class RegistrationInvitationsController < ApplicationController
   def new; end
 
   def create
-    invitation = RegistrationInvitation.deliver_to!(params[:email].to_s)
-    session[:registration_email] = invitation.email
+    registration_invitation = RegistrationInvitation.deliver_to!(params[:email].to_s)
+    session[:registration_email] = registration_invitation.email
     redirect_to registration_invitation_path, status: :see_other
   rescue ActiveRecord::RecordInvalid # rubocop:todo Hirudoki/ControllerActiveRecordRescue
     @error = "有効なメールアドレスを入力してください。"

@@ -28,30 +28,30 @@ RSpec.describe RegistrationInvitation, type: :model do
   end
 
   it "初回の発行・最終送信・登録の日時を利用者に紐づけて残す" do
-    invitation = described_class.deliver_to!(address)
-    issued_at = invitation.created_at
-    expect(invitation.sent_at).to eq(reference_time)
+    registration_invitation = described_class.deliver_to!(address)
+    issued_at = registration_invitation.created_at
+    expect(registration_invitation.sent_at).to eq(reference_time)
     travel 2.minutes
     token = described_class.deliver_to!(address).signed_link
     sent_at = reference_time + 2.minutes
     travel 5.minutes
     user = described_class.register!(token, details)
 
-    invitation.reload
-    expect(invitation.created_at).to eq(issued_at)
-    expect(invitation.sent_at).to eq(sent_at)
-    expect(invitation.user).to eq(user)
+    registration_invitation.reload
+    expect(registration_invitation.created_at).to eq(issued_at)
+    expect(registration_invitation.sent_at).to eq(sent_at)
+    expect(registration_invitation.user).to eq(user)
     expect(user.created_at).to eq(sent_at + 5.minutes)
   end
 
   it "登録後のリンク再利用を拒否し、再申請しても送信日時を更新しない" do
-    invitation = described_class.deliver_to!(address)
-    token = invitation.signed_link
+    registration_invitation = described_class.deliver_to!(address)
+    token = registration_invitation.signed_link
     described_class.register!(token, details)
     travel 2.minutes
 
     expect { described_class.register!(token, details) }.to raise_error(ActiveRecord::RecordNotFound)
-    expect { described_class.deliver_to!(address) }.not_to change { invitation.reload.sent_at }
+    expect { described_class.deliver_to!(address) }.not_to change { registration_invitation.reload.sent_at }
   end
 
   it "登録済みのアドレスへの再申請ではメールを送らず招待も作らない" do
@@ -61,8 +61,8 @@ RSpec.describe RegistrationInvitation, type: :model do
   end
 
   it "古いフォームを送信しても再送後のリンクを消費しない" do
-    invitation = described_class.deliver_to!(address)
-    old_link = invitation.signed_link
+    registration_invitation = described_class.deliver_to!(address)
+    old_link = registration_invitation.signed_link
     travel 1.minute
     new_link = described_class.deliver_to!(address).signed_link
     expect { described_class.register!(old_link, details) }.to raise_error(ActiveRecord::RecordNotFound)

@@ -1,3 +1,5 @@
+require_relative "model_names"
+
 module RuboCop
   module Cop
     module Hirudoki
@@ -13,8 +15,15 @@ module RuboCop
         def on_def(node)
           name = node.method_name.to_s
           if name.start_with?("set_")
+            resource = name.delete_prefix("set_")
+            full_name = ModelNames.expand(resource)
+            if full_name != resource
+              add_offense(node.loc.name, message: "Use set_#{full_name} and @#{full_name}.")
+              return
+            end
+
             assignment = node.body
-            expected = :"@#{name.delete_prefix('set_')}"
+            expected = :"@#{resource}"
             return if assignment&.ivasgn_type? && assignment.name == expected && read_expression?(assignment.expression)
           else
             return unless assigns_instance_variable?(node.body) && before_action?(node)

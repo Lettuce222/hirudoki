@@ -64,8 +64,8 @@ RSpec.describe "動作確認用のシード" do
 
   context "既存のアカウントやデータと重なる場合" do
     let!(:administrator) { create(:administrator, email: "demo-admin@example.test") }
-    let!(:existing_area) { create(:delivery_area, postal_code: "1000005", active: false) }
-    let!(:existing_menu) do
+    let!(:existing_delivery_area) { create(:delivery_area, postal_code: "1000005", active: false) }
+    let!(:existing_daily_menu) do
       create(:daily_menu, served_on: first_day, bento: create(:bento, on_sale: false), capacity: 3)
     end
 
@@ -73,11 +73,11 @@ RSpec.describe "動作確認用のシード" do
       expect { load Rails.root.join("db/seeds/demo.rb") }.to output(/#{first_day}: 和食/).to_stderr
 
       expect(administrator.reload.valid_password?(administrator.password)).to be(true)
-      expect(existing_area.reload).not_to be_active
-      expect(existing_menu.reload.capacity).to eq(3)
-      expect(existing_menu.bento).not_to be_on_sale
+      expect(existing_delivery_area.reload).not_to be_active
+      expect(existing_daily_menu.reload.capacity).to eq(3)
+      expect(existing_daily_menu.bento).not_to be_on_sale
       expect(DailyMenu.where(served_on: first_day).count).to eq(4)
-      expect(RecurringOrderSetting.pluck(:delivery_area_id).uniq).not_to include(existing_area.id)
+      expect(RecurringOrderSetting.pluck(:delivery_area_id).uniq).not_to include(existing_delivery_area.id)
     end
   end
 end
