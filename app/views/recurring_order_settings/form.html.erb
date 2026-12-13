@@ -2,12 +2,12 @@
 <%= render layout: "shared/page", locals: { title:, navigation: link_to("定期注文設定一覧", recurring_order_settings_path), width: :form } do %>
   <%= render "shared/form_errors", record: @setting %>
   <%= form_with model: @setting, class: "ui-form" do |form| %>
-    <%= form.select :weekday, weekday_options, { prompt: "曜日を選択" }, label: "曜日", required: true %>
-    <%= form.select :bento_type, Bento::BENTO_TYPES, { prompt: "タイプを選択" }, label: "弁当タイプ", required: true %>
-    <%= form.select :quantity, 1..Order::DAILY_LIMIT, {}, label: "個数", required: true %>
+    <%= form.select :weekday, weekday_options, { prompt: "曜日を選択" }, required: true %>
+    <%= form.select :bento_type, Bento::BENTO_TYPES, { prompt: "タイプを選択" }, required: true %>
+    <%= form.select :quantity, 1..Order::DAILY_LIMIT, {}, required: true %>
     <%= form.select :delivery_area_id, delivery_area_options(@areas), { prompt: "配達エリアを選択" }, label: "配達エリア", required: true %>
-    <%= form.text_field :delivery_address, label: "配達先住所", required: true, autocomplete: "street-address" %>
-    <%= form.select :active, [ [ "有効", true ], [ "無効", false ] ], {}, label: "設定の状態" %>
+    <%= form.text_field :delivery_address, required: true, autocomplete: "street-address" %>
+    <%= form.select :active, [ [ "有効", true ], [ "無効", false ] ] %>
     <div class="ui-form-actions"><%= form.submit "保存" %></div>
   <% end %>
 <% end %>

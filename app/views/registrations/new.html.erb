@@ -3,10 +3,10 @@
   <%= render "shared/form_errors", record: @user %>
   <%= form_with model: @user, url: registration_path, class: "ui-form" do |form| %>
     <%= hidden_field_tag :token, params[:token] %>
-    <%= form.text_field :name, label: "氏名", required: true, autocomplete: "name" %>
-    <%= form.telephone_field :phone, label: "電話番号", required: true, autocomplete: "tel" %>
+    <%= form.text_field :name, required: true, autocomplete: "name" %>
+    <%= form.telephone_field :phone, required: true, autocomplete: "tel" %>
     <div>
-      <%= form.label :password, "パスワード", required: true %>
+      <%= form.label :password %>
       <%= form.form_help "半角英数字・記号で#{User.password_length.min}〜#{User.password_length.max}文字。空白は使えません。", id: "password-hint" %>
       <%= form.password_field :password, label: false, required: true, minlength: User.password_length.min, aria: { describedby: "password-hint" }, autocomplete: "new-password" %>
     </div>

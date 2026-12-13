@@ -2,7 +2,7 @@
   <%= render "shared/form_errors", record: @order %>
   <div class="ui-split">
     <%= form_with model: [:admin, @order], class: "ui-form" do |form| %>
-      <%= form.select :status, Order.statuses.map { |status, label| [ label, status ] }, {}, label: "注文状態" %>
+      <%= form.select :status, Order.statuses.map { |status, label| [ label, status ] } %>
       <div class="ui-form-actions"><%= form.submit "保存" %></div>
     <% end %>
     <dl class="ui-panel">

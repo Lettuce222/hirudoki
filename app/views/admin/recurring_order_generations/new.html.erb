@@ -1,7 +1,7 @@
 <%= render layout: "admin/shared/page", locals: { title: "定期注文生成" } do %>
   <%= render "shared/form_errors", record: @generation %>
-  <%= form_with model: @generation, url: admin_recurring_order_generations_path, method: :post, class: "ui-form ui-form--filter", data: { turbo: false } do |form| %>
-    <%= form.date_field :served_on, label: "提供日", min: Date.current, max: Date.current + 14, required: true %>
+  <%= form_with model: @generation, url: admin_recurring_order_generations_path, class: "ui-form ui-form--filter", data: { turbo: false } do |form| %>
+    <%= form.date_field :served_on, min: Date.current, max: Date.current + 14, required: true %>
     <div class="ui-form-actions"><%= form.submit "定期注文生成" %></div>
   <% end %>
   <% if @generated %>

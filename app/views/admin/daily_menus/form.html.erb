@@ -3,7 +3,7 @@
 <%= render layout: "admin/shared/page", locals: { title: "日別献立の#{action}", section: "日別献立", index_path: admin_daily_menus_path, current: action, width: :form, primary_action: delete_action } do %>
   <%= render "shared/form_errors", record: @daily_menu %>
   <%= form_with model: [:admin, @daily_menu], class: "ui-form" do |form| %>
-    <%= form.date_field :served_on, label: "提供日", required: true %>
+    <%= form.date_field :served_on, required: true %>
     <%= form.select :bento_id, @bentos.map { |bento| [ bento.name, bento.id ] }, { prompt: "選択してください" }, label: "弁当", required: true %>
     <% if @bentos.empty? %>
       <p>先に<%= link_to "弁当登録", new_admin_bento_path %>で弁当を登録してください。</p>

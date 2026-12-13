@@ -6,6 +6,5 @@ FactoryBot.define do
     bento_type { "和食" }
     quantity { 1 }
     delivery_address { "駅前一丁目3番地" }
-    active { true }
   end
 end
