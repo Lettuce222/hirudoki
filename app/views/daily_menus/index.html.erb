@@ -24,12 +24,10 @@
             <td class="menu-quantity"><%= menu.bento.price %>円</td>
             <td class="menu-quantity"><%= remaining %>個</td>
             <td class="menu-order-cell">
-              <% if menu.accepting_orders? && remaining.positive? %>
+              <% if remaining.positive? %>
                 <%= link_to "注文手続き", new_daily_menu_order_path(menu), class: "btn btn-white menu-order-action", aria: { label: "#{menu.bento.name}の注文手続き" } %>
-              <% elsif remaining.zero? %>
-                <span class="menu-order-unavailable">売り切れ</span>
               <% else %>
-                <span class="menu-order-unavailable">受付期間外</span>
+                <span class="menu-order-unavailable">売り切れ</span>
               <% end %>
             </td>
           </tr>

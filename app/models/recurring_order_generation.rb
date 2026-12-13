@@ -43,7 +43,7 @@ class RecurringOrderGeneration
           next
         end
 
-        menu = DailyMenu.on_sale.with_bento_type(setting.bento_type).find_by(served_on:)
+        menu = DailyMenu.with_on_sale_bento.with_bento_type(setting.bento_type).find_by(served_on:)
         unless menu
           skip(user, "販売中の献立がありません。")
           next

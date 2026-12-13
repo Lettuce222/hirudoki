@@ -7,7 +7,8 @@ class DailyMenu < ApplicationRecord
 
   scope :with_bento_type, ->(bento_type) { joins(:bento).where(bentos: { bento_type: }) }
 
-  scope :on_sale, -> { joins(:bento).where(bentos: { on_sale: true }) }
+  scope :with_on_sale_bento, -> { joins(:bento).where(bentos: { on_sale: true }) }
+  scope :on_sale, -> { with_on_sale_bento.where(served_on: order_window) }
   scope :in_display_order, -> { joins(:bento).order(:served_on, "bentos.display_order", :id) }
   scope :filtered_by, ->(served_on: nil, bento_type: nil) {
     menus = all
@@ -28,9 +29,15 @@ class DailyMenu < ApplicationRecord
     end
   end
 
-  def self.order_window_open_for?(served_on)
+  def self.order_window
     now = Time.current
-    served_on.between?(now.to_date, now.to_date + 14) && now < order_cutoff_at(served_on)
+    today = now.to_date
+    first_day = now < order_cutoff_at(today) ? today : today.tomorrow
+    first_day..(today + 14)
+  end
+
+  def self.order_window_open_for?(served_on)
+    order_window.cover?(served_on)
   end
 
   def self.order_cutoff_at(served_on)

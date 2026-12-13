@@ -38,6 +38,45 @@ RSpec.describe OrdersController, type: :request do
       end
     end
 
+    it "販売停止後に注文手続きを開いた場合も確定した場合も、理由を知らせて一覧に戻れる" do
+      travel_to Time.zone.local(2028, 2, 29, 9)
+      menu.bento.update!(on_sale: false)
+
+      get new_daily_menu_order_path(menu)
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include("販売が終了")
+      expect(response.body).not_to include("注文確定", menu.bento.name)
+
+      expect { post daily_menu_orders_path(menu), params: { order: attributes } }.not_to change(Order, :count)
+      expect(response).to have_http_status(:unprocessable_content)
+      document = Capybara.string(response.body)
+      expect(document).to have_css("[role=alert]", text: "販売が終了")
+      expect(document).to have_link("献立一覧に戻る", href: daily_menus_path)
+      expect(document).to have_no_button("注文確定")
+      expect(document).to have_no_link(href: daily_menu_path(menu))
+    end
+
+    it "受付開始前の注文手続きを開くとフォームの代わりに一覧へのリンクを表示する" do
+      travel_to Time.zone.local(2028, 2, 14, 9)
+      get new_daily_menu_order_path(menu)
+
+      expect(response).to have_http_status(:ok)
+      document = Capybara.string(response.body)
+      expect(document).to have_css("[role=alert]", text: "注文受付期間外")
+      expect(document).to have_no_button("注文確定")
+      expect(document).to have_link("献立一覧に戻る", href: daily_menus_path)
+    end
+
+    it "存在しない献立の注文手続きは404を返す" do
+      get new_daily_menu_order_path(-1)
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "存在しない献立の注文確定は404を返す" do
+      post daily_menu_orders_path(-1), params: { order: attributes }
+      expect(response).to have_http_status(:not_found)
+    end
+
     it "注文画面を開いた後に締切を迎えたら注文は保存されない" do
       travel_to(Time.utc(2028, 2, 29, 0, 59, 59)) do
         get new_daily_menu_order_path(menu)
@@ -47,6 +86,8 @@ RSpec.describe OrdersController, type: :request do
         expect { post daily_menu_orders_path(menu), params: { order: attributes } }.not_to change(Order, :count)
         expect(response).to have_http_status(:unprocessable_content)
         expect(response.body).to include("注文受付期間外")
+        expect(response.body).not_to include("注文確定")
+        expect(Capybara.string(response.body)).to have_link("献立一覧に戻る", href: daily_menus_path)
       end
     end
 

@@ -8,6 +8,7 @@ RSpec.describe DailyMenu, type: :model do
   let(:pasta) { create(:bento, name: "パスタ弁当", bento_type: "洋食") }
 
   it "販売中の献立を指定された提供日・弁当タイプだけで絞り込める" do
+    travel_to Time.zone.local(2028, 2, 28, 9)
     salmon_menu = create(:daily_menu, served_on:, bento: salmon)
     next_day_menu = create(:daily_menu, served_on: served_on.tomorrow, bento: salmon)
     western = create(:daily_menu, served_on:, bento: pasta)
@@ -18,6 +19,30 @@ RSpec.describe DailyMenu, type: :model do
     expect(menus.filtered_by(served_on: "", bento_type: "")).to contain_exactly(salmon_menu, next_day_menu, western)
     expect(menus.filtered_by(served_on:)).to contain_exactly(salmon_menu, western)
     expect(menus.filtered_by(bento_type: "和食")).to contain_exactly(salmon_menu, next_day_menu)
+  end
+
+  it "販売中の献立は日本時間で14日先までとし、当日分を10時ちょうどに一覧から外す" do
+    create(:daily_menu, served_on: served_on.yesterday, bento: salmon)
+    today = create(:daily_menu, served_on:, bento: salmon)
+    tomorrow = create(:daily_menu, served_on: served_on.tomorrow, bento: salmon, capacity: 0)
+    last_day = create(:daily_menu, served_on: served_on + 14, bento: salmon)
+    create(:daily_menu, served_on: served_on + 15, bento: salmon)
+
+    travel_to Time.zone.local(2028, 2, 29, 9, 59, 59)
+    expect(described_class.on_sale).to contain_exactly(today, tomorrow, last_day)
+    travel 1.second
+    expect(described_class.on_sale).to contain_exactly(tomorrow, last_day)
+    travel 1.second
+    expect(described_class.on_sale).to contain_exactly(tomorrow, last_day)
+  end
+
+  it "日本時間の午前0時に、14日先になった献立の受付を開始する" do
+    menu = create(:daily_menu, served_on: served_on + 14, bento: salmon)
+
+    travel_to Time.utc(2028, 2, 28, 14, 59, 59)
+    expect(described_class.on_sale).to be_empty
+    travel 1.second
+    expect(described_class.on_sale).to contain_exactly(menu)
   end
 
   it "日付、弁当、0以上の整数の提供数上限を指定する" do
