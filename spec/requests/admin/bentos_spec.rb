@@ -35,9 +35,9 @@ RSpec.describe Admin::BentosController, type: :request do
     end
 
     it "キャンセル済み注文の献立が参照する弁当は削除できない" do
-      menu = create(:daily_menu, bento:, served_on: Date.new(2028, 2, 29))
+      daily_menu = create(:daily_menu, bento:, served_on: Date.new(2028, 2, 29))
       travel_to(Time.utc(2028, 2, 28)) do
-        create(:order, daily_menu: menu).cancelled!
+        create(:order, daily_menu:).cancelled!
       end
 
       expect { delete admin_bento_path(bento) }.not_to change(Bento, :count)

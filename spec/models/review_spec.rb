@@ -3,9 +3,9 @@ require_relative "../support/concurrent_writes"
 
 RSpec.describe Review, type: :model do
   let(:served_on) { Date.new(2028, 2, 29) }
-  let(:menu) { create(:daily_menu, served_on:) }
+  let(:daily_menu) { create(:daily_menu, served_on:) }
   let(:order) do
-    travel_to(Time.zone.local(2028, 2, 28, 9)) { create(:order, daily_menu: menu) }
+    travel_to(Time.zone.local(2028, 2, 28, 9)) { create(:order, daily_menu:) }
   end
 
   it "受取済みの注文に1回だけ評価とコメントを投稿できる" do
@@ -54,7 +54,7 @@ RSpec.describe Review, type: :model do
     after do
       described_class.where(order:).delete_all
       order.reload.destroy!
-      [ order.user, order.delivery_area, menu, menu.bento ].each(&:destroy!)
+      [ order.user, order.delivery_area, daily_menu, daily_menu.bento ].each(&:destroy!)
     end
 
     it "同時投稿を評価済みとして扱い、先に投稿された評価を保持する" do

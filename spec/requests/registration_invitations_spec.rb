@@ -7,11 +7,11 @@ RSpec.describe RegistrationInvitationsController, type: :request do
     mail = ActionMailer::Base.deliveries.last
     expect(mail.to).to eq([ "hana@example.org" ])
     link = Nokogiri::HTML(mail.html_part.body.decoded).at_css("a")["href"]
-    invitation = RegistrationInvitation.find_by!(email: "hana@example.org")
+    registration_invitation = RegistrationInvitation.find_by!(email: "hana@example.org")
     uri = URI(link)
     expect(uri.path).to eq(new_registration_path)
     token = URI.decode_www_form(uri.query).to_h.fetch("token")
-    expect(RegistrationInvitation.from_link(token)).to eq(invitation)
+    expect(RegistrationInvitation.from_link(token)).to eq(registration_invitation)
   end
 
   it "メールアドレスに誤りがあれば送信せず入力画面に戻す" do

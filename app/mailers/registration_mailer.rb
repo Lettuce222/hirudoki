@@ -1,6 +1,6 @@
 class RegistrationMailer < ApplicationMailer
-  def confirmation(invitation)
-    @url = new_registration_url(token: invitation.signed_link)
-    mail(to: invitation.email, subject: "ひるどきの利用者登録")
+  def confirmation(registration_invitation)
+    @url = new_registration_url(token: registration_invitation.signed_link)
+    mail(to: registration_invitation.email, subject: "ひるどきの利用者登録")
   end
 end

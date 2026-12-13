@@ -5,27 +5,27 @@
     <div class="ui-form-actions"><%= form.submit "絞り込み" %></div>
   <% end %>
   <%= render layout: "shared/paginated_list", locals: { pagination: @pagination } do %>
-    <% if @menus.empty? %>
+    <% if @daily_menus.empty? %>
       <p>条件に合う献立はありません。</p>
     <% else %>
       <% columns = [ "画像", "弁当名", [ "提供日", "menu-date-column" ], [ "タイプ", "menu-type-column" ], "税抜価格", "残数", [ "注文", "menu-order-cell" ] ] %>
       <%= render layout: "shared/table", locals: { label: "献立一覧", columns: } do %>
-        <% @menus.each do |menu| %>
-          <% remaining = menu.remaining_quantity(ordered: @ordered_by_menu.fetch(menu.id, 0)) %>
+        <% @daily_menus.each do |daily_menu| %>
+          <% remaining = daily_menu.remaining_quantity(ordered: @ordered_by_daily_menu.fetch(daily_menu.id, 0)) %>
           <tr>
-            <td class="menu-thumbnail"><%= render "bentos/photo", bento: menu.bento %></td>
+            <td class="menu-thumbnail"><%= render "bentos/photo", bento: daily_menu.bento %></td>
             <th scope="row">
-              <%= link_to menu.bento.name, bento_path(menu.bento) %>
-              <span class="menu-date-compact"><%= menu.served_on %></span>
-              <span class="menu-type-compact"><%= menu.bento.bento_type %></span>
+              <%= link_to daily_menu.bento.name, bento_path(daily_menu.bento) %>
+              <span class="menu-date-compact"><%= daily_menu.served_on %></span>
+              <span class="menu-type-compact"><%= daily_menu.bento.bento_type %></span>
             </th>
-            <td class="menu-date-column"><%= menu.served_on %></td>
-            <td class="menu-type-column"><%= menu.bento.bento_type %></td>
-            <td class="menu-quantity"><%= menu.bento.price %>円</td>
+            <td class="menu-date-column"><%= daily_menu.served_on %></td>
+            <td class="menu-type-column"><%= daily_menu.bento.bento_type %></td>
+            <td class="menu-quantity"><%= daily_menu.bento.price %>円</td>
             <td class="menu-quantity"><%= remaining %>個</td>
             <td class="menu-order-cell">
               <% if remaining.positive? %>
-                <%= link_to "注文手続き", new_daily_menu_order_path(menu), class: "btn btn-white menu-order-action", aria: { label: "#{menu.bento.name}の注文手続き" } %>
+                <%= link_to "注文手続き", new_daily_menu_order_path(daily_menu), class: "btn btn-white menu-order-action", aria: { label: "#{daily_menu.bento.name}の注文手続き" } %>
               <% else %>
                 <span class="menu-order-unavailable">売り切れ</span>
               <% end %>

@@ -12,9 +12,9 @@ RSpec.describe "管理者の注文・日別リスト・請求額の確認", type
   [ [ "PC", 1280, 900 ], [ "スマートフォン", 390, 844 ] ].each do |device, width, height|
     it "#{device}で管理者が注文をキャンセルすると、製造・配達リストと月別請求の集計から除外される" do
       order = travel_to(Time.zone.local(2028, 2, 28, 9)) do
-        menu = create(:daily_menu, served_on:)
-        create(:order, daily_menu: menu, user: create(:user, name: "太郎"))
-        create(:order, daily_menu: menu, quantity: 2)
+        daily_menu = create(:daily_menu, served_on:)
+        create(:order, daily_menu:, user: create(:user, name: "太郎"))
+        create(:order, daily_menu:, quantity: 2)
       end
       resize_viewport(width, height)
       login_as(administrator, scope: :administrator)

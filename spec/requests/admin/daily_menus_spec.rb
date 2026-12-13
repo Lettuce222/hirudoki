@@ -18,26 +18,26 @@ RSpec.describe Admin::DailyMenusController, type: :request do
   end
 
   it "献立の提供数上限を0に変更できる" do
-    menu = create(:daily_menu)
+    daily_menu = create(:daily_menu)
 
-    patch admin_daily_menu_path(menu), params: { daily_menu: { capacity: 0 } }
+    patch admin_daily_menu_path(daily_menu), params: { daily_menu: { capacity: 0 } }
 
-    expect(menu.reload.capacity).to be_zero
+    expect(daily_menu.reload.capacity).to be_zero
   end
 
   it "注文が参照していない献立は削除できる" do
-    menu = create(:daily_menu)
+    daily_menu = create(:daily_menu)
 
-    expect { delete admin_daily_menu_path(menu) }.to change(DailyMenu, :count).by(-1)
+    expect { delete admin_daily_menu_path(daily_menu) }.to change(DailyMenu, :count).by(-1)
   end
 
   it "キャンセル済み注文が参照する献立は削除できない" do
-    menu = create(:daily_menu, served_on:)
+    daily_menu = create(:daily_menu, served_on:)
     travel_to(Time.utc(2028, 2, 28)) do
-      create(:order, daily_menu: menu).cancelled!
+      create(:order, daily_menu:).cancelled!
     end
 
-    expect { delete admin_daily_menu_path(menu) }.not_to change(DailyMenu, :count)
+    expect { delete admin_daily_menu_path(daily_menu) }.not_to change(DailyMenu, :count)
     expect(response).to redirect_to(admin_daily_menus_path)
     follow_redirect!
     expect(response.body).to include("注文履歴があるため削除できません。", "注文一覧で提供日と弁当名を確認してください。")

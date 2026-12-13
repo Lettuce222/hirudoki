@@ -10,19 +10,19 @@ class RegistrationInvitation < ApplicationRecord
   generates_token_for(:registration, expires_in: LINK_LIFETIME) { sent_at&.utc }
 
   def self.deliver_to!(address)
-    candidate = new(email: address)
-    candidate.validate!
-    return candidate if User.exists?(email: candidate.email)
+    candidate_registration_invitation = new(email: address)
+    candidate_registration_invitation.validate!
+    return candidate_registration_invitation if User.exists?(email: candidate_registration_invitation.email)
 
     transaction do
       # 初回の申請が重なっても、再送時と同じ行をロックする。
-      insert_all([ { email: candidate.email } ], unique_by: :email)
-      invitation = lock.find_by!(email: candidate.email)
-      unless invitation.user_id? || invitation.sent_at&.after?(RESEND_INTERVAL.ago)
-        invitation.update!(sent_at: Time.current)
-        RegistrationMailer.confirmation(invitation).deliver_now
+      insert_all([ { email: candidate_registration_invitation.email } ], unique_by: :email)
+      registration_invitation = lock.find_by!(email: candidate_registration_invitation.email)
+      unless registration_invitation.user_id? || registration_invitation.sent_at&.after?(RESEND_INTERVAL.ago)
+        registration_invitation.update!(sent_at: Time.current)
+        RegistrationMailer.confirmation(registration_invitation).deliver_now
       end
-      invitation
+      registration_invitation
     end
   end
 
@@ -38,9 +38,9 @@ class RegistrationInvitation < ApplicationRecord
     raise ActiveRecord::RecordNotFound unless token.is_a?(String)
 
     transaction do
-      invitation = pending.lock.find_by_token_for(:registration, token) || raise(ActiveRecord::RecordNotFound)
-      user = User.create!(details.merge(email: invitation.email))
-      invitation.update!(user:)
+      registration_invitation = pending.lock.find_by_token_for(:registration, token) || raise(ActiveRecord::RecordNotFound)
+      user = User.create!(details.merge(email: registration_invitation.email))
+      registration_invitation.update!(user:)
       user
     end
   end

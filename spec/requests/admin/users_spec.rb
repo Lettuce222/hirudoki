@@ -35,8 +35,8 @@ RSpec.describe Admin::UsersController, type: :request do
     it "選択した月の請求額と注文がない月の0円を表示する" do
       user = create(:user)
       travel_to(Time.zone.local(2028, 2, 28, 9)) do
-        menu = create(:daily_menu, served_on: Date.new(2028, 3, 1))
-        create(:order, daily_menu: menu, user:, quantity: 2)
+        daily_menu = create(:daily_menu, served_on: Date.new(2028, 3, 1))
+        create(:order, daily_menu:, user:, quantity: 2)
       end
 
       get admin_user_path(user, month: "2028-03")

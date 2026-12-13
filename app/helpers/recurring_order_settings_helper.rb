@@ -7,10 +7,10 @@ module RecurringOrderSettingsHelper
     RecurringOrderSetting::WEEKDAYS.map { |weekday| [ weekday_name(weekday), weekday ] }
   end
 
-  def delivery_area_options(areas)
-    areas.map do |area|
-      name = area.active? ? area.name : "#{area.name}（受付終了）"
-      [ name, area.id ]
+  def delivery_area_options(delivery_areas)
+    delivery_areas.map do |delivery_area|
+      name = delivery_area.active? ? delivery_area.name : "#{delivery_area.name}（受付終了）"
+      [ name, delivery_area.id ]
     end
   end
 end
