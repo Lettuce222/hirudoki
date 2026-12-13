@@ -49,4 +49,3 @@
 | [0024](0024-serialize-order-writes-and-key-recurring-generation.md) | Accepted | DB制約・条件付き更新・固定順の行ロックで競合を扱う |
 | [0025](0025-share-customer-ui-with-rails-ui.md) | Accepted | Rails UIで利用者・管理者画面のフォームと外観を揃える |
 | [0026](0026-stack-form-fields.md) | Accepted | 登録・編集フォームの入力項目を縦一列にする |
-| [0027](0027-organize-specs-by-behavior.md) | Accepted | 一つの振る舞いをどの層で検証するか決める |
