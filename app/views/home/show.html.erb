@@ -5,7 +5,16 @@
     <div>
       <h1><span class="visually-hidden">ひるどき｜</span>日替わりのお弁当を、<br>自宅や職場へ。</h1>
       <p>献立の写真と価格を見て、お届け日に合わせて注文できます。ご注文には利用者登録が必要です。</p>
-      <%= primary_action_link "利用者登録", new_registration_invitation_path %>
+      <div class="home-actions">
+        <div class="home-action">
+          <span>未登録の方</span>
+          <%= primary_action_link "利用者登録", new_registration_invitation_path %>
+        </div>
+        <div class="home-action">
+          <span>登録済みの方</span>
+          <%= primary_action_link "ログイン", new_user_session_path %>
+        </div>
+      </div>
     </div>
   </div>
 <% end %>

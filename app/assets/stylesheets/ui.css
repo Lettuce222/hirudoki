@@ -29,14 +29,34 @@
 
 .btn { min-height: 2.75rem; }
 
-.ui-page .btn-primary {
+.btn-primary {
+  min-width: 9rem;
   background: #245f48;
   border-color: #245f48;
   color: #fff;
   font-weight: 650;
 }
 
-.ui-page .btn-primary:hover { background: #194a36; }
+.btn-primary:hover {
+  background: #194a36;
+}
+
+@media (max-width: 640px) {
+  .btn-primary {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+.btn-danger {
+  color: #862d23;
+  background: #fff;
+  border: 1px solid #862d23;
+}
+
+.btn-danger:hover {
+  background: #fff2ef;
+}
 
 .ui-table {
   overflow: auto;
@@ -105,7 +125,6 @@
 .ui-form :has(> .form-input-checkbox) { display: flex; align-items: center; gap: .5rem; }
 .ui-form .form-input-checkbox { flex-shrink: 0; background-repeat: no-repeat; }
 .ui-form-actions { border-top: 1px solid #e0e7e0; padding-top: 1rem; }
-.ui-form-actions .btn { min-width: 9rem; }
 .ui-form-errors { margin-bottom: 1rem; padding: .65rem 1rem; border-radius: .5rem; background: #fff2ef; }
 
 .ui-form + .ui-links {
@@ -128,7 +147,6 @@
   .ui-status { padding-inline: .4rem; font-size: .75rem; }
   .ui-form { padding: 1rem; gap: .8rem; }
   .ui-form--filter { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .ui-form-actions .btn { width: 100%; }
 }
 
 .ui-form :is(.form-input, .form-select).form-input-error { border-color: #b91c1c; }
@@ -152,19 +170,22 @@
 .ui-links a { text-decoration: underline; text-underline-offset: .2em; }
 .home-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.5rem; align-items: center; }
 .home-layout h1 { margin-bottom: .75rem; }
+.home-actions {
+  display: flex;
+  gap: 1rem;
+}
+.home-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+}
 .bento-photo { display: block; width: 100%; height: auto; border-radius: .875rem; }
 
 @media (max-width: 720px) {
   .home-layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .home-actions { flex-direction: column; }
 }
-
-.ui-page .btn-danger {
-  color: #862d23;
-  background: #fff;
-  border: 1px solid #862d23;
-}
-
-.ui-page .btn-danger:hover { background: #fff2ef; }
 
 .content .ui-list-count { margin: 1rem 0 .6rem; }
 
