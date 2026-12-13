@@ -22,8 +22,8 @@ PDFの仕様から実装担当チケットを探し、期待する振る舞い�
 
 | 要件ID | PDF出典 | 要件 | 操作・期待結果 | 対応チケット |
 |---|---|---|---|---|
-| F-001 | p.3 / 1-0 | 氏名・メール・パスワード・電話番号で利用者登録 | 4項目を入力して登録できる。必須項目不足は保存されず修正できる | [LET-26]・[LET-57]・[LET-58] |
-| F-002 | p.3 / 1-0 | メール・パスワードでログイン、メールは一意 | 登録情報でログインでき、誤パスワードと重複メール登録は拒否される | [LET-26]・[LET-57] |
+| F-001 | p.3 / 1-0 | 氏名・メール・パスワード・電話番号で利用者登録 | 4項目を入力して登録できる。必須項目不足は保存されず修正できる | [LET-26]・[LET-57]・[LET-58]・[LET-67] |
+| F-002 | p.3 / 1-0 | メール・パスワードでログイン、メールは一意 | 登録情報でログインでき、誤パスワードと重複メール登録は拒否される | [LET-26]・[LET-57]・[LET-67] |
 | F-003 | p.3 / 1-0 | 管理者はシードで用意し、画面から作成しない | シード管理者でログインでき、管理者登録画面がない | [LET-28]・[LET-44] |
 | F-004 | p.3 / 1-1 | 献立を提供日・弁当タイプで絞り込み | 各条件・組み合わせを指定し、条件に一致する献立だけ表示される | [LET-31] |
 | F-005 | p.3 / 1-1 | 一覧に弁当名・タイプ・価格・画像・残数 | 献立一覧で5項目を確認でき、注文後の残数も整合する | [LET-31]・[LET-34] |
@@ -129,7 +129,7 @@ PDFの仕様から実装担当チケットを探し、期待する振る舞い�
 | Q-005 | p.1・10 / シード | 弁当・エリア・献立・定期設定を投入、確認期間の献立は全4タイプ | 本番画面とシード内容を照合し、注文・生成を試せる状態にする | [LET-17]・[LET-44] |
 | Q-006 | p.1・10 / README | セットアップ手順とテストアカウントを記載 | READMEだけで別環境から起動し、提出アカウントでログインできる | [LET-45]・[LET-46] |
 | Q-007 | p.1 / 機能・入力堅牢性 | 業務ルール準拠、異常系・境界の拒否 | 本表の各B/D条件をmodel/system specと操作確認で照合 | [LET-12]・[LET-25]・[LET-26]〜[LET-43]・[LET-46] |
-| Q-008 | p.1 / UI/UX | モバイル対応、崩れなし、デザイン原則と入力堅牢性 | 各スライスでPC/モバイルの入力・エラー回復・主要導線を確認し証跡を残す | [LET-26]〜[LET-43]・[LET-46]・[LET-50]・[LET-57]・[LET-58] |
+| Q-008 | p.1 / UI/UX | モバイル対応、崩れなし、デザイン原則と入力堅牢性 | 各スライスでPC/モバイルの入力・エラー回復・主要導線を確認し証跡を残す | [LET-26]〜[LET-43]・[LET-46]・[LET-50]・[LET-57]・[LET-58]・[LET-67] |
 | Q-009 | p.1 / テスト | system specおよびmodel specを実装 | 両種のspecが存在し成功。service/requestだけで代替完了にしない | [LET-12]・[LET-23]・[LET-25]・[LET-26]〜[LET-43]・[LET-46] |
 | Q-010 | p.1 / 説明責任 | 全コードの判断理由と代替案の検討有無を説明可能 | ADRとREADMEを参照し、コード・業務ルール・AI利用を候補者本人が説明できる | [LET-5]〜[LET-19]・[LET-45]・[LET-48] |
 | Q-011 | p.3 / 概要 | リファクタリングを終えた状態で提出 | 各スライスで整理を終え、全spec成功。最終監査で説明困難な実装を残さない | [LET-26]〜[LET-43]・[LET-46] |
@@ -178,6 +178,7 @@ PDFの仕様から実装担当チケットを探し、期待する振る舞い�
 | Q-003・Q-011（pre-deploy） | `bin/render-pre-deploy.sh` の `bash -n` が成功。テスト用の `bin/rails` で `db:migrate` の呼び出しと終了コード0・42の引き継ぎを確認 | Renderに一時フラグの登録なし。通常デプロイはマージ後に確認 | 2026-12-12 / 本番反映前 | [LET-53](https://linear.app/lettuce222/issue/LET-53) |
 | Q-008・Q-009（ホームのアクセシビリティ） | `spec/system/home_spec.rb`でPC・モバイルにaxeを実行。言語未指定で両方失敗し、修正後はChrome 158で全20例成功 | 本番反映前 | 2026-11-19 / ローカル | [LET-25の検証記録](https://linear.app/lettuce222/issue/LET-25#comment-d61b2737-2aef-4e32-962a-f5191b629164) |
 | F-001・F-002（一意性）・D-002 | spec/models/registration_invitation_spec.rb、spec/requests/registration_invitations_spec.rb、spec/requests/registrations_spec.rb、spec/system/registration_spec.rb。確認メール経由の登録、旧URLの失効、必須項目の修正、登録直後のセッションを確認 | 本人が迷惑メールフォルダで確認メールを受信し、リンクから登録を完了してマイページを表示 | 2026-11-19 / 448b26a | [LET-26の本番確認](https://linear.app/lettuce222/issue/LET-26#comment-702ab9df-3c6e-4774-bcf4-11719155450c) |
+| F-001・F-002・Q-008（トップページの利用者登録とログイン） | `spec/requests/home_spec.rb`、`spec/system/home_spec.rb`、`spec/system/registration_spec.rb`、`spec/system/customer_menus_spec.rb`、`spec/system/customer_order_history_spec.rb`、`spec/system/manual_orders_spec.rb`、`spec/system/recurring_orders_spec.rb` の21件を含む全RSpec 259件成功。幅320・390・640・641・720・721・768・1280pxで横はみ出しなし。640px以下で主要ボタンが本文幅に広がり、720px以下で縦に並ぶ。幅390・1280pxで両入力画面への遷移を確認 | 本番反映前 | 2026-12-13 / ローカル | [LET-67] |
 | F-001・F-002・Q-008（ログイン画面からの利用者登録） | `spec/system/registration_spec.rb`、`spec/system/user_sessions_spec.rb`、`spec/system/admin_sessions_spec.rb` の10件成功。PCとスマートフォンでログイン画面から登録用メールアドレスの入力画面に移動できることを確認。幅320・390・640・641・1280pxで横はみ出しがなく、ログインボタンの次にTabキーで「利用者登録」に移動できることも確認 | 本番反映前 | 2026-12-13 / ローカル | [LET-57] |
 | F-001・Q-008（入力フォームの縦一列表示） | `spec/system/registration_spec.rb`、`spec/system/recurring_orders_spec.rb`、`spec/system/customer_menus_spec.rb`、`spec/system/customer_order_history_spec.rb`、`spec/system/admin/bentos_daily_menus_and_delivery_areas_spec.rb` を含む全RSpec 243件成功。16画面と利用者登録の入力エラー時の表示を幅390・640・641・1280pxで確認し、横はみ出しなし | 本番反映前 | 2026-12-12 / ローカル | [LET-58] |
 | Q-003・Q-006・Q-011（Renderの環境変数） | `render.yaml` が公開スキーマに適合。ローカルで本番設定を読み込み、ログ出力先の環境変数がなくても標準出力に記録されることを確認 | Renderでメール用3項目と明示的なログ設定のキーを確認。同期後の設定とログは未確認 | 2026-12-12 / 本番反映前 | [LET-56](https://linear.app/lettuce222/issue/LET-56) |
@@ -273,6 +274,7 @@ PDFの仕様から実装担当チケットを探し、期待する振る舞い�
 | [LET-50] | 全画面をRails UIの共通部品に揃える |
 | [LET-57] | 利用者ログイン画面から新規登録への導線を追加する |
 | [LET-58] | 利用者登録フォームの入力項目を縦一列にする |
+| [LET-67] | トップページの利用者登録とログインを並べる |
 
 [LET-5]: https://linear.app/lettuce222/issue/LET-5/decision-erbhotwiretailwind-cssを採用する
 [LET-6]: https://linear.app/lettuce222/issue/LET-6/decision-本番稼働可能な縦方向のスライスで開発する
@@ -321,3 +323,4 @@ PDFの仕様から実装担当チケットを探し、期待する振る舞い�
 [LET-50]: https://linear.app/lettuce222/issue/LET-50
 [LET-57]: https://linear.app/lettuce222/issue/LET-57
 [LET-58]: https://linear.app/lettuce222/issue/LET-58
+[LET-67]: https://linear.app/lettuce222/issue/LET-67
