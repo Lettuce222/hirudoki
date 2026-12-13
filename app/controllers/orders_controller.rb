@@ -50,7 +50,7 @@ class OrdersController < ApplicationController
   end
 
   def set_menu
-    @menu = DailyMenu.on_sale.find(params.expect(:daily_menu_id))
+    @menu = DailyMenu.find(params.expect(:daily_menu_id))
   end
 
   def set_areas

@@ -6,6 +6,25 @@ RSpec.describe "手動注文", type: :system do
   after { Warden.test_reset! }
 
   [ [ "PC", 1280, 900 ], [ "スマートフォン", 390, 844 ] ].each do |device, width, height|
+    it "#{device}で注文手続き中に販売が終了したら、理由を確認して一覧に戻れる" do
+      travel_to Time.zone.local(2028, 2, 29, 9)
+      menu = create(:daily_menu, served_on: Date.new(2028, 2, 29))
+      area = create(:delivery_area, name: "駅前")
+      login_as(create(:user), scope: :user)
+      resize_viewport(width, height)
+      visit new_daily_menu_order_path(menu)
+      select area.name, from: "配達エリア"
+      fill_in "配達先住所", with: "駅前一丁目3番地"
+
+      menu.bento.update!(on_sale: false)
+      click_button "注文確定"
+      expect(page).to have_css("[role=alert]", text: "この弁当は販売を終了しました。")
+      expect(page).to be_axe_clean.according_to(:wcag2a, :wcag2aa, :wcag21aa, :wcag22aa)
+      within("nav[aria-label='パンくず']") { click_link "献立一覧" }
+      expect(page).to have_current_path(daily_menus_path)
+      expect(page).to have_text("条件に合う献立はありません。")
+    end
+
     it "#{device}で献立を選んで注文し、マイページで数量・金額・配達先を確認できる" do
       travel_to(Time.utc(2028, 2, 28)) do
         menu = create(:daily_menu, served_on: Date.new(2028, 2, 29), capacity: 3)
