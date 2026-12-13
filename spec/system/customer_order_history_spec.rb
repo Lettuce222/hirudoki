@@ -88,16 +88,15 @@ RSpec.describe "利用者の注文履歴と評価", type: :system do
       expect(page).to have_text("評価を投稿しました。")
       expect(page).to have_no_link("評価投稿")
 
-      click_link "弁当の評価を見る"
+      click_link "弁当の評価を見る", href: bento_path(menu.bento, anchor: "reviews")
       expect(page).to have_text("平均評価 4.5")
       expect(page).to have_text("おいしかったです。")
       expect(page).to have_text("また注文したいです。")
       expect(page).to be_axe_clean.according_to(*tags)
-      within("nav[aria-label='パンくず']") { click_link "注文詳細" }
-      expect(page).to have_current_path(order_path(order))
 
       create(:daily_menu, bento: menu.bento, served_on: served_on.tomorrow)
-      visit daily_menus_path
+      within("nav[aria-label='パンくず']") { click_link "献立一覧" }
+      expect(page).to have_current_path(daily_menus_path)
       within("tbody") { click_link menu.bento.name }
       expect(page).to have_text("平均評価 4.5")
       expect(page).to have_text("おいしかったです。")

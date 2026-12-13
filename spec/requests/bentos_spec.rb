@@ -23,25 +23,6 @@ RSpec.describe BentosController, type: :request do
       expect(response).to have_http_status(:not_found)
     end
 
-    it "一覧の絞り込み条件とページ番号を保持する" do
-      filters = { served_on: "2028-02-29", bento_type: "和食", page: 2 }
-      get bento_path(bento, filters)
-      expect(Capybara.string(response.body)).to have_link("献立一覧", href: daily_menus_path(filters))
-    end
-
-    it "他の利用者の注文や別の弁当の注文を戻り先に指定できない" do
-      travel_to Time.zone.local(2028, 2, 28, 9)
-      menu = create(:daily_menu, bento:, served_on: date)
-      other_menu = create(:daily_menu, served_on: date.tomorrow)
-      [ create(:order, daily_menu: menu), create(:order, user:, daily_menu: other_menu) ].each do |order|
-        order.received!
-        get bento_path(bento, order_id: order.id)
-        document = Capybara.string(response.body)
-        expect(document).to have_no_link("注文詳細")
-        expect(document).to have_link("献立一覧", href: daily_menus_path)
-      end
-    end
-
     it "全提供日の受付終了後も同じ利用者の別注文への投稿を新しい順に表示する" do
       travel_to Time.zone.local(2028, 2, 28, 9)
       [ 5, 1 ].each_with_index do |rating, offset|

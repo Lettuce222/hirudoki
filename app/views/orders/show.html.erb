@@ -25,7 +25,7 @@
       <p>評価済み（<%= @order.review.rating %>点）</p>
     <% end %>
     <% if @order.received? && @order.daily_menu.bento.on_sale? %>
-      <p><%= link_to "弁当の評価を見る", bento_path(@order.daily_menu.bento, order_id: @order.id, anchor: "reviews") %></p>
+      <p><%= link_to "弁当の評価を見る", bento_path(@order.daily_menu.bento, anchor: "reviews") %></p>
     <% end %>
   </section>
 <% end %>

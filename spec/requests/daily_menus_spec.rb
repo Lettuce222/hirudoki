@@ -89,7 +89,7 @@ RSpec.describe DailyMenusController, type: :request do
         document = Capybara.string(response.body)
         expect(document).to have_css("tbody tr", count: 1)
         expect(document).to have_text((first_day + 14).iso8601)
-        expect(document).to have_link(salmon.name, href: bento_path(salmon, page: 2))
+        expect(document).to have_link(salmon.name, href: bento_path(salmon))
         expect(document).to have_no_link("次へ")
       end
     end

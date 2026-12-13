@@ -15,7 +15,7 @@
           <tr>
             <td class="menu-thumbnail"><%= render "bentos/photo", bento: menu.bento %></td>
             <th scope="row">
-              <%= link_to menu.bento.name, bento_path(menu.bento, @filters.to_h) %>
+              <%= link_to menu.bento.name, bento_path(menu.bento) %>
               <span class="menu-date-compact"><%= menu.served_on %></span>
               <span class="menu-type-compact"><%= menu.bento.bento_type %></span>
             </th>

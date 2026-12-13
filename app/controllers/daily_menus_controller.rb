@@ -7,14 +7,13 @@ class DailyMenusController < ApplicationController
                        .filtered_by(served_on: @filters[:served_on], bento_type: @filters[:bento_type])
                        .in_display_order
                        .preload(bento: { image_attachment: :blob })
-    @menus = paginate(entries, filters: @filters.slice(:served_on, :bento_type).to_h)
-    @filters = @filters.merge(page: @pagination.page > 1 ? @pagination.page : nil)
+    @menus = paginate(entries, filters: @filters.to_h)
     @ordered_by_menu = Order.not_cancelled.where(daily_menu_id: @menus.map(&:id)).group(:daily_menu_id).sum(:quantity)
   end
 
   private
 
   def filter_params
-    params.permit(:served_on, :bento_type, :page)
+    params.permit(:served_on, :bento_type)
   end
 end

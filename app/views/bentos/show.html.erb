@@ -1,5 +1,4 @@
-<% parent = @order ? [ "注文詳細", order_path(@order) ] : [ "献立一覧", daily_menus_path(@filters.to_h) ] %>
-<% navigation = render "shared/breadcrumbs", items: [ parent, [ @bento.name ] ] %>
+<% navigation = render "shared/breadcrumbs", items: [ [ "献立一覧", daily_menus_path ], [ @bento.name ] ] %>
 <%= render layout: "shared/page", locals: { title: @bento.name, navigation: } do %>
   <div class="menu-detail">
     <%= render "photo", bento: @bento %>
