@@ -25,6 +25,14 @@ rubocop-rspec 3.10系を開発・テスト依存として採用し、上記2つ�
 
 機械判定できる禁止事項はAGENTS.mdから削除し、既存のCIのlint/testジョブで失敗させる。ドメインの名詞として適切か、標準7アクションで表せるか、モデルとDBの制約が業務に十分か、テストの文章が仕様として読めるかなど、意味の判断が必要な指針は残す。一意性のcopはdb/schema.rbに基づく検査であり、条件付きバリデーションなどの対象外ケースやNOT NULL・外部キー・CHECK制約の整合性までは保証しない。
 
+### コントローラーでのActive Record例外の扱い（2026-12-12、[LET-63](https://linear.app/lettuce222/issue/LET-63)）
+
+DB制約違反の解釈や入力エラーへの変換はモデルが担当し、コントローラーは結果に応じてHTTP応答を選ぶ。`Hirudoki/ControllerActiveRecordRescue` は `app/controllers` の `rescue` と `rescue_from` で直接指定した `ActiveRecord::` の例外を指摘する。`rescue_from` では文字列指定も検出する。別名の定数や動的に決まる例外の型、処理の妥当性はレビューで確認する。
+
+`ActiveRecord::RecordNotFound` も検出する。通常の404応答はRailsに任せられる。登録リンクの失効など、業務上の理由でレコードが見つからない場合はモデルで判断する。コントローラーで例外を捕捉する必要がある場合は、理由を個別にレビューする。
+
+既存の処理は該当行の `# rubocop:todo Hirudoki/ControllerActiveRecordRescue` だけで一時許可する。ファイル全体を除外すると同じコントローラーでの新しい違反を見逃すため、処理をモデルへ移すたびにその行の指定も削除する。残件は `bin/rubocop --only Hirudoki/ControllerActiveRecordRescue --ignore-disable-comments app/controllers` で確認できる。
+
 ## Alternatives considered
 
 - AGENTS.mdと検証側に同じ禁止事項を残す: 正本が分散し、エージェントの記憶へ依存するため採用しない。

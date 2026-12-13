@@ -42,10 +42,10 @@ class RecurringOrderSettingsController < ApplicationController
     else
       show_form(status: :unprocessable_content)
     end
-  rescue ActiveRecord::RecordNotUnique
+  rescue ActiveRecord::RecordNotUnique # rubocop:todo Hirudoki/ControllerActiveRecordRescue
     @setting.errors.add(:weekday, :taken)
     show_form(status: :unprocessable_content)
-  rescue ActiveRecord::InvalidForeignKey
+  rescue ActiveRecord::InvalidForeignKey # rubocop:todo Hirudoki/ControllerActiveRecordRescue
     @setting.errors.add(:delivery_area, "を選び直してください。")
     show_form(status: :unprocessable_content)
   end
