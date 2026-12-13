@@ -1,8 +1,4 @@
-class ReviewsController < ApplicationController
-  before_action :no_store
-  before_action :require_user
-  before_action :set_order
-
+class Orders::ReviewsController < Orders::BaseController
   def new
     return redirect_to @order, alert: "この注文は評価できません。", status: :see_other unless @order.reviewable?
 
@@ -22,9 +18,5 @@ class ReviewsController < ApplicationController
 
   def review_params
     params.expect(review: [ :rating, :comment ])
-  end
-
-  def set_order
-    @order = current_user.orders.find(params.expect(:order_id))
   end
 end

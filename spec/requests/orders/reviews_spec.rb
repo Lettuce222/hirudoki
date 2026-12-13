@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe ReviewsController, type: :request do
+RSpec.describe Orders::ReviewsController, type: :request do
   include Devise::Test::IntegrationHelpers
 
   let(:order) do
