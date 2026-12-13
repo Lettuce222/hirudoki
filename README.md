@@ -119,7 +119,7 @@ bin/rails runner db/seeds/demo.rb
 
 利用者はメールのリンクを開いてから氏名・電話番号・パスワードを登録します。メール確認が済むまでは registration_invitations に招待を記録します。リンクには発行時の sent_at を含め、招待の最終送信日時と照合します。再送時は同じ招待の行をロックし、送信に成功すると新しいリンクだけが使えるようになります。登録と同じトランザクションで招待に利用者を紐づけ、その後はリンクを使えなくします。招待の created_at と sent_at に初回発行と最終送信の日時が残り、利用者の created_at から登録日時を確認できます。リンクは30分有効、同一アドレスへの再送は1分後からです。登録用パスワードは半角英数字・記号で6〜72文字とし、空白は使えません。
 
-送信元の MAIL_FROM はアプリの起動時に読み込むため、変更後は再起動してください。未設定時の送信元は`ひるどき <registration@example.test>`です。開発時のメールは tmp/mail に保存します。本番のメール設定は[デプロイ手順](#deployment)を参照してください。初期設定は smtp-relay.brevo.com の587番ポートでSTARTTLSを使います。別の配信先を使う場合は SMTP_ADDRESS と SMTP_PORT で指定できます。メール内のURLは Render の RENDER_EXTERNAL_HOSTNAME を使います。
+送信元の MAIL_FROM はアプリの起動時に読み込むため、変更後は再起動してください。未設定時の送信元は`ひるどき <registration@example.test>`です。開発時のメールは `tmp/mails` に保存します。本番のメール設定は[デプロイ手順](#deployment)を参照してください。初期設定は smtp-relay.brevo.com の587番ポートでSTARTTLSを使います。別の配信先を使う場合は SMTP_ADDRESS と SMTP_PORT で指定できます。メール内のURLは Render の RENDER_EXTERNAL_HOSTNAME を使います。
 
 トップの弁当写真は[毒島みるく撮影の鮭のり弁当（CC0）](https://commons.wikimedia.org/wiki/File:Nori_bento_with_grilled_salmon_lunch_box_of_Lawson.jpg)です。
 

@@ -1,8 +1,6 @@
 require "active_support/core_ext/integer/time"
 
 Rails.application.configure do
-  config.enable_reloading = true
-
   config.eager_load = false
 
   config.consider_all_requests_local = true
@@ -10,7 +8,6 @@ Rails.application.configure do
   config.server_timing = true
 
   if Rails.root.join("tmp/caching-dev.txt").exist?
-    config.action_controller.perform_caching = true
     config.action_controller.enable_fragment_cache_logging = true
     config.public_file_server.headers = { "cache-control" => "public, max-age=#{2.days.to_i}" }
   else
@@ -21,10 +18,7 @@ Rails.application.configure do
 
   config.active_storage.service = :local
 
-  # 開発環境では tmp/mail に保存したメールから登録を確認する。
   config.action_mailer.delivery_method = :file
-  config.action_mailer.file_settings = { location: Rails.root.join("tmp/mail") }
-  config.action_mailer.raise_delivery_errors = true
 
   config.action_mailer.perform_caching = false
 
