@@ -16,7 +16,9 @@ RSpec.describe RegistrationInvitationsController, type: :request do
 
   it "メールアドレスに誤りがあれば送信せず入力画面に戻す" do
     expect { post registration_invitation_path, params: { email: "invalid" } }.not_to change { ActionMailer::Base.deliveries.size }
-    expect(response).to have_http_status(:unprocessable_content)
-    expect(response.body).to include("有効なメールアドレスを入力してください")
+    aggregate_failures do
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("有効なメールアドレスを入力してください")
+    end
   end
 end

@@ -17,8 +17,10 @@ RSpec.describe Admin::BentosController, type: :request do
 
     it "弁当を変更できない" do
       patch admin_bento_path(bento), params: { bento: { price: 3 } }
-      expect(response).to redirect_to(new_administrator_session_path)
-      expect(bento.reload.price).to eq(500)
+      aggregate_failures do
+        expect(response).to redirect_to(new_administrator_session_path)
+        expect(bento.reload.price).to eq(500)
+      end
     end
   end
 
@@ -66,10 +68,12 @@ RSpec.describe Admin::BentosController, type: :request do
       original = bento.image.blob
       upload = Rack::Test::UploadedFile.new(Rails.root.join("README.md"), "text/plain")
       patch admin_bento_path(bento), params: { bento: { image: upload } }
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include("画像")
-      expect(response.body).to include("焼き鮭の登録画像")
-      expect(bento.reload.image.blob).to eq(original)
+      aggregate_failures do
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("画像")
+        expect(response.body).to include("焼き鮭の登録画像")
+        expect(bento.reload.image.blob).to eq(original)
+      end
     end
 
     it "弁当画像を保存して元のファイルを読み戻せる" do
@@ -79,9 +83,11 @@ RSpec.describe Admin::BentosController, type: :request do
       patch admin_bento_path(bento), params: { bento: { image: upload } }
 
       attachment = bento.reload.image
-      expect(response).to redirect_to(admin_bentos_path)
-      expect(attachment.filename.to_s).to eq(image.basename.to_s)
-      expect(attachment.download).to eq(File.binread(image))
+      aggregate_failures do
+        expect(response).to redirect_to(admin_bentos_path)
+        expect(attachment.filename.to_s).to eq(image.basename.to_s)
+        expect(attachment.download).to eq(File.binread(image))
+      end
     ensure
       attachment&.purge
     end

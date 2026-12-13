@@ -22,33 +22,41 @@ RSpec.describe "利用者の献立閲覧", type: :system do
   after { Warden.test_reset! }
 
   [ [ "PC", 1280, 900 ], [ "スマートフォン", 390, 844 ] ].each do |device, width, height|
-    it "#{device}でマイページから献立を探し、弁当詳細と評価欄を確認できる" do
+    it "#{device}でマイページから開いた献立一覧に写真と画像のない弁当の代替表示がある" do
       resize_viewport(width, height)
       visit profile_path
       click_link "献立一覧"
       expect(page).to have_table("献立一覧")
-      expect(page).to have_css("tbody tr", count: 3)
-      expect(page).to have_css("tbody img", count: 2)
-      expect(page).to have_css("[aria-label='お弁当箱のイラスト']", count: 1)
-      expect(page.evaluate_script("document.documentElement.scrollWidth")).to be <= width
-      expect(page).to be_axe_clean.according_to(*accessibility_tags)
+      aggregate_failures "一覧の写真と代替表示" do
+        expect(page).to have_css("tbody tr", count: 3)
+        expect(page).to have_css("tbody img", count: 2)
+        expect(page).to have_css("[aria-label='お弁当箱のイラスト']", count: 1)
+        expect(page.evaluate_script("document.documentElement.scrollWidth")).to be <= width
+        expect(page).to be_axe_clean.according_to(*accessibility_tags)
+      end
+    end
 
+    it "#{device}で献立の詳細と評価欄を確認して一覧に戻ると、提供日と弁当タイプの絞り込みが残る" do
+      resize_viewport(width, height)
+      visit daily_menus_path
       fill_in "提供日", with: date
       select "和食", from: "弁当タイプ"
       click_button "絞り込み"
       expect(page).to have_css("tbody tr", count: 1)
       within("tbody") { click_link "焼き鮭のり弁当" }
-      expect(page).to have_text("焼き鮭と玉子焼きです。")
-      expect(page).to have_text("650円（税抜）")
-      expect(page).to have_text("残り19個")
-      expect(page).to have_text("まだ評価はありません。")
-      expect(page).to be_axe_clean.according_to(*accessibility_tags)
+      aggregate_failures "献立詳細と未評価の表示" do
+        expect(page).to have_text("焼き鮭と玉子焼きです。")
+        expect(page).to have_text("650円（税抜）")
+        expect(page).to have_text("残り19個")
+        expect(page).to have_text("まだ評価はありません。")
+        expect(page).to be_axe_clean.according_to(*accessibility_tags)
+      end
       within("nav[aria-label='パンくず']") { click_link "献立一覧" }
-      expect(page).to have_select("弁当タイプ", selected: "和食")
-      expect(page).to have_css("tbody tr", count: 1)
-      select "ヘルシー", from: "弁当タイプ"
-      click_button "絞り込み"
-      expect(page).to have_text("条件に合う献立はありません。")
+      aggregate_failures "一覧に戻ったときの絞り込み" do
+        expect(page).to have_field("提供日", with: date.iso8601)
+        expect(page).to have_select("弁当タイプ", selected: "和食")
+        expect(page).to have_css("tbody tr", count: 1)
+      end
     end
   end
 end

@@ -33,16 +33,20 @@ RSpec.describe Admin::ProductionAndDeliveryListsController, type: :request do
       page = Nokogiri::HTML(response.body)
       expect(page.at_css("[aria-label='製造リスト']").text).to include(menu.bento.name, "3個")
       deliveries = page.at_css("[aria-label='配達リスト']")
-      expect(deliveries.css("tbody tr").size).to eq(2)
-      expect(deliveries.text).to include(order.delivery_area.name, order.delivery_address, order.user.phone, menu.bento.name, "2個")
-      expect(deliveries.text).not_to include("取り消し済みの住所", "翌日の住所")
+      aggregate_failures do
+        expect(deliveries.css("tbody tr").size).to eq(2)
+        expect(deliveries.text).to include(order.delivery_area.name, order.delivery_address, order.user.phone, menu.bento.name, "2個")
+        expect(deliveries.text).not_to include("取り消し済みの住所", "翌日の住所")
+      end
     end
 
     it "指定日の製造と配達が0件であることを表示する" do
       get admin_production_and_delivery_list_path(served_on:)
 
-      expect(response).to have_http_status(:ok)
-      expect(response.body).to include("製造する弁当はありません。", "配達する注文はありません。")
+      aggregate_failures do
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("製造する弁当はありません。", "配達する注文はありません。")
+      end
     end
 
     it "日付の代わりに配列が送られた場合は不正なリクエストとして扱う" do
@@ -54,8 +58,10 @@ RSpec.describe Admin::ProductionAndDeliveryListsController, type: :request do
     it "不正な日付の場合は入力し直せる" do
       get admin_production_and_delivery_list_path(served_on: "2028-02-30")
 
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include("有効な提供日を指定してください。")
+      aggregate_failures do
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("有効な提供日を指定してください。")
+      end
     end
   end
 end

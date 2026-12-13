@@ -56,8 +56,10 @@ RSpec.describe Admin::UsersController, type: :request do
     it "不正な月の場合は入力し直せる" do
       get admin_user_path(create(:user), month: "2028-13")
 
-      expect(response).to have_http_status(:unprocessable_content)
-      expect(response.body).to include("有効な請求月を指定してください。")
+      aggregate_failures do
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("有効な請求月を指定してください。")
+      end
     end
   end
 end
