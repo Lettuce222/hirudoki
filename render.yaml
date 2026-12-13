@@ -2,13 +2,12 @@ services:
   - type: web
     name: hirudoki
     runtime: ruby
-    repo: https://github.com/Lettuce222/hirudoki
     branch: main
     region: singapore
     plan: 0.5c-512mb
     buildCommand: bin/render-build.sh
     preDeployCommand: bin/render-pre-deploy.sh
-    startCommand: bundle exec puma -C config/puma.rb
+    startCommand: bundle exec puma
     healthCheckPath: /up
     autoDeployTrigger: checksPass
     disk:
@@ -28,16 +27,12 @@ services:
         sync: false
       - key: SMTP_PASSWORD
         sync: false
-      - key: RAILS_ENV
-        value: production
       - key: BUNDLE_FROZEN
         value: "true"
       - key: WEB_CONCURRENCY
         value: "1"
       - key: RAILS_MAX_THREADS
         value: "3"
-      - key: ACTIVE_STORAGE_ROOT
-        value: /opt/render/project/src/storage
 
 databases:
   - name: hirudoki-db
