@@ -130,9 +130,9 @@ PDFの仕様から実装担当チケットを探し、期待する振る舞い�
 | Q-006 | p.1・10 / README | セットアップ手順とテストアカウントを記載 | READMEだけで別環境から起動し、提出アカウントでログインできる | [LET-45]・[LET-46] |
 | Q-007 | p.1 / 機能・入力堅牢性 | 業務ルール準拠、異常系・境界の拒否 | 本表の各B/D条件をmodel/system specと操作確認で照合 | [LET-12]・[LET-25]・[LET-26]〜[LET-43]・[LET-46] |
 | Q-008 | p.1 / UI/UX | モバイル対応、崩れなし、デザイン原則と入力堅牢性 | 各スライスでPC/モバイルの入力・エラー回復・主要導線を確認し証跡を残す | [LET-26]〜[LET-43]・[LET-46]・[LET-50]・[LET-57]・[LET-58]・[LET-67] |
-| Q-009 | p.1 / テスト | system specおよびmodel specを実装 | 両種のspecが存在し成功。service/requestだけで代替完了にしない | [LET-12]・[LET-23]・[LET-25]・[LET-26]〜[LET-43]・[LET-46] |
+| Q-009 | p.1 / テスト | system specおよびmodel specを実装 | 両種のspecが存在し成功。service/requestだけで代替完了にしない | [LET-12]・[LET-23]・[LET-25]・[LET-26]〜[LET-43]・[LET-46]・[LET-68] |
 | Q-010 | p.1 / 説明責任 | 全コードの判断理由と代替案の検討有無を説明可能 | ADRとREADMEを参照し、コード・業務ルール・AI利用を候補者本人が説明できる | [LET-5]〜[LET-19]・[LET-45]・[LET-48] |
-| Q-011 | p.3 / 概要 | リファクタリングを終えた状態で提出 | 各スライスで整理を終え、全spec成功。最終監査で説明困難な実装を残さない | [LET-26]〜[LET-43]・[LET-46] |
+| Q-011 | p.3 / 概要 | リファクタリングを終えた状態で提出 | 各スライスで整理を終え、全spec成功。最終監査で説明困難な実装を残さない | [LET-26]〜[LET-43]・[LET-46]・[LET-68] |
 
 ## 対象外・任意・参考条件
 
@@ -167,6 +167,7 @@ PDFの仕様から実装担当チケットを探し、期待する振る舞い�
 
 | 要件ID | 開発環境の結果・specパス | 本番の操作・URL・結果 | 確認日・対象コミット | 証跡を記載したLinearコメント |
 |---|---|---|---|---|
+| Q-009・Q-011、F-013〜016・F-028〜029（テスト構成） | `spec/models/recurring_order_generation_spec.rb`、`spec/requests/admin/recurring_order_generations_spec.rb`、`spec/system/recurring_orders_spec.rb` など。設定から注文履歴への反映、無効化、再生成時の件数と理由を分けて確認。全RSpec 300件成功、うちsystem 47件。RuboCop違反なし | 本番動作の変更なし。ローカルで確認 | 2026-12-13 / LET-68 | [LET-68] |
 | F-004〜006（閲覧）・F-023・Q-008 | spec/system/customer_menus_spec.rb、spec/requests/daily_menus_spec.rb。提供日・タイプの絞り込み、詳細、非販売と認可、PC・スマホの表と画像を確認。開発環境でも登録後のマイページから詳細に到達 | 本番反映前。注文後の残数はLET-34、評価投稿後の平均・一覧はLET-37、注文への導線はLET-33で確認 | 2026-11-23 / LET-31 | [LET-31] |
 | D-004〜006・F-027・B-031（献立参照時） | spec/models/{bento,delivery_area,daily_menu,menu_concurrency}_spec.rb。弁当タイプは弁当だけに保存。別接続で同日の同タイプ登録・タイプ変更の競合を検証。価格・提供数上限・郵便番号・参照中の弁当の削除制限も確認 | 本番未確認。管理画面の操作はLET-30、注文を含む残数計算はLET-34で確認 | 2026-11-23 / LET-29 | [LET-29] |
 | Q-003（基盤部分） | health_spec、storage_round_trip_spec、home system specを含む6例成功 | https://hirudoki.onrender.com/ と/upが200、PC/モバイル表示・DB/画像書込み確認 | 2026-11-16 / 7263c9e | LET-23・LET-24・LET-27の検証記録。業務の主要シナリオは未実装 |
@@ -276,6 +277,7 @@ PDFの仕様から実装担当チケットを探し、期待する振る舞い�
 | [LET-57] | 利用者ログイン画面から新規登録への導線を追加する |
 | [LET-58] | 利用者登録フォームの入力項目を縦一列にする |
 | [LET-67] | トップページの利用者登録とログインを並べる |
+| [LET-68] | 検証する振る舞いに合わせてスペックの層とケースを分ける |
 | [LET-69] | 注文状態の保存値を enum のキーに揃え、表示名を I18n で管理する |
 
 [LET-5]: https://linear.app/lettuce222/issue/LET-5/decision-erbhotwiretailwind-cssを採用する
@@ -326,4 +328,5 @@ PDFの仕様から実装担当チケットを探し、期待する振る舞い�
 [LET-57]: https://linear.app/lettuce222/issue/LET-57
 [LET-58]: https://linear.app/lettuce222/issue/LET-58
 [LET-67]: https://linear.app/lettuce222/issue/LET-67
+[LET-68]: https://linear.app/lettuce222/issue/LET-68
 [LET-69]: https://linear.app/lettuce222/issue/LET-69
