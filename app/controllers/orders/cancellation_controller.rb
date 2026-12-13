@@ -1,4 +1,9 @@
-class Orders::CancellationController < Orders::BaseController
+class Orders::CancellationController < ApplicationController
+  before_action :no_store
+  before_action :require_user
+
+  include OrderScoped
+
   def create
     if @order.cancel
       redirect_to @order, notice: "注文をキャンセルしました。", status: :see_other

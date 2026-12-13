@@ -1,4 +1,9 @@
-class Orders::ReviewsController < Orders::BaseController
+class Orders::ReviewsController < ApplicationController
+  before_action :no_store
+  before_action :require_user
+
+  include OrderScoped
+
   def new
     return redirect_to @order, alert: "この注文は評価できません。", status: :see_other unless @order.reviewable?
 

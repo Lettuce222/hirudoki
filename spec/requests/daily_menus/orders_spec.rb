@@ -9,8 +9,8 @@ RSpec.describe DailyMenus::OrdersController, type: :request do
   let(:attributes) { { quantity: 1, delivery_area_id: area.id, delivery_address: "駅前一丁目" } }
 
   context "未ログインの場合" do
-    it "注文手続きを開けない" do
-      get new_daily_menu_order_path(menu)
+    it "献立の存在を確認する前にトップに戻る" do
+      get new_daily_menu_order_path(-1)
       expect(response).to redirect_to(root_path)
     end
 
@@ -31,6 +31,13 @@ RSpec.describe DailyMenus::OrdersController, type: :request do
 
   context "利用者としてログイン済みの場合" do
     before { sign_in user }
+
+    it "配達先を含む注文フォームをキャッシュさせない" do
+      get new_daily_menu_order_path(menu)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.headers.fetch("Cache-Control").split(/,\s*/)).to include("no-store")
+    end
 
     it "利用者と価格はサーバーが決定する" do
       other = create(:user)

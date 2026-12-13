@@ -41,14 +41,14 @@ Hirudoki/ControllerActiveRecordRescue:
     - app/controllers/**/*.rb
 
 Hirudoki/ControllerBase:
-  Description: Use one inheritance level per controller namespace.
+  Description: Inherit directly from ApplicationController or Admin::BaseController.
   Include:
     - app/controllers/**/*_controller.rb
 
 Hirudoki/ControllerSetters:
   Description: Keep controller instance variable setup in single-assignment read-only set_* methods.
   Include:
-    - app/controllers/**/*_controller.rb
+    - app/controllers/**/*.rb
 
 Hirudoki/OrderScopeName:
   Description: Name simple ordering scopes asc_by_<column> or desc_by_<column> according to the primary sort key.
@@ -92,7 +92,7 @@ Hirudoki/SpecDescribedClass:
 Hirudoki/StrongParametersMethod:
   Description: Declare permitted controller attributes in private *_params methods.
   Include:
-    - app/controllers/**/*_controller.rb
+    - app/controllers/**/*.rb
 
 Hirudoki/RestfulActions:
   Description: Restrict public controller methods to the seven standard REST actions.

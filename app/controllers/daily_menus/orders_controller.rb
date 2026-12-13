@@ -1,4 +1,9 @@
-class DailyMenus::OrdersController < DailyMenus::BaseController
+class DailyMenus::OrdersController < ApplicationController
+  before_action :no_store
+  before_action :require_user
+
+  include DailyMenuScoped
+
   before_action :set_areas
 
   def new
