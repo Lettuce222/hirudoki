@@ -14,6 +14,12 @@
 
 注文キャンセルと評価投稿は、ルートの階層に合わせて `Orders::CancellationController` と `Orders::ReviewsController` に置く。`Orders::BaseController` でキャッシュ制御とログイン確認を行い、`set_order` で `order_id` に対応する注文を本人の注文から取得する。ルートは `scope module: :orders` で既存のURLとヘルパー名を維持する。
 
+## 日別献立からの注文（2026-12-13、[LET-70](https://linear.app/lettuce222/issue/LET-70)）
+
+新規注文では `daily_menu_id` から提供日の献立を取得する。`module: :daily_menus` で `new` と `create` を `DailyMenus::OrdersController` に割り当てる。`DailyMenus::BaseController` はキャッシュ制御、ログイン確認と献立の取得を担当する。注文手続きに必要な配達エリアは子コントローラで取得する。
+
+既存注文の `show`、`edit`、`update` は `OrdersController` に残す。これらの操作では `id` を使い、ログイン中の利用者の注文から対象を取得する。
+
 ## 検証
 
 RuboCopの `Hirudoki/ControllerBase` は、配置ディレクトリに応じた直接の親を検査する。RailsのヘルスチェックとDeviseのセッションはフレームワークの実装を利用するため、該当ファイルと親クラスの組み合わせを指定する。

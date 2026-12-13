@@ -22,7 +22,7 @@ Rails.application.routes.draw do
   end
   resources :bentos, only: :show
   resources :daily_menus, only: :index do
-    resources :orders, only: %i[new create]
+    resources :orders, only: %i[new create], module: :daily_menus
   end
 
   get "up" => "health#show", as: :rails_health_check
