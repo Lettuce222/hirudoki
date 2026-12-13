@@ -22,7 +22,7 @@ PDFで指定されたmodel specとsystem specは実業務の実装とともに�
 
 ## スペックの設計とレビュー
 
-[ADR 0028](../adr/0028-organize-specs-by-behavior.md) に沿い、業務ルールはmodel、認可とHTTP応答はrequest、実際の画面操作と連携はsystemで確認する。
+[ADR 0029](../adr/0029-organize-specs-by-behavior.md) に沿い、業務ルールはmodel、認可とHTTP応答はrequest、実際の画面操作と連携はsystemで確認する。
 
 1. `bundle exec rspec spec/system --dry-run --format documentation` で、例の名前から条件、操作、期待結果が分かるか読む。これは動作確認にはならない。
 2. 途中の操作を分けると見逃す不具合を考える。設定から生成した注文が本人の注文履歴に載ることは一緒に通す。設定の無効化は保存済みの設定から始める。

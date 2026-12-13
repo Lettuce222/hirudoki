@@ -23,7 +23,8 @@ RSpec.describe ReviewsController, type: :request do
   context "ログイン済みの場合" do
     before { sign_in order.user }
 
-    it "受取済みの注文を評価すると注文詳細に戻る" do
+    it "注文締切後も受取済みの注文を評価でき、投稿すると注文詳細に戻る" do
+      travel_to Time.zone.local(2028, 2, 29, 12)
       order.received!
 
       get new_order_review_path(order)

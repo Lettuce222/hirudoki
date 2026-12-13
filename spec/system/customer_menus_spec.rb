@@ -10,12 +10,15 @@ RSpec.describe "利用者の献立閲覧", type: :system do
   let(:accessibility_tags) { %i[wcag2a wcag2aa wcag21a wcag21aa wcag22aa] }
 
   before do
+    travel_to Time.zone.local(2028, 2, 28, 10)
     File.open(Rails.root.join("app/assets/images/salmon-bento.jpg")) do |file|
       salmon.image.attach(io: file, filename: "salmon.jpg", content_type: "image/jpeg")
     end
     create(:daily_menu, bento: salmon, served_on: date, capacity: 19)
-    create(:daily_menu, bento: pasta, served_on: date, capacity: 10)
+    create(:daily_menu, bento: pasta, served_on: date, capacity: 0)
     create(:daily_menu, bento: salmon, served_on: date.tomorrow, capacity: 4)
+    create(:daily_menu, bento: salmon, served_on: date.yesterday)
+    create(:daily_menu, bento: pasta, served_on: date + 14)
     login_as(user, scope: :user)
   end
 
@@ -28,6 +31,8 @@ RSpec.describe "利用者の献立閲覧", type: :system do
       click_link "献立一覧"
       expect(page).to have_table("献立一覧")
       expect(page).to have_css("tbody tr", count: 3)
+      expect(page).to have_text("売り切れ")
+      expect(page).to have_no_text("受付期間外")
       expect(page).to have_css("tbody img", count: 2)
       expect(page).to have_css("[aria-label='お弁当箱のイラスト']", count: 1)
       expect(page.evaluate_script("document.documentElement.scrollWidth")).to be <= width

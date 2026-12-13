@@ -50,4 +50,5 @@
 | [0025](0025-share-customer-ui-with-rails-ui.md) | Accepted | Rails UIで利用者・管理者画面のフォームと外観を揃える |
 | [0026](0026-stack-form-fields.md) | Accepted | 登録・編集フォームの入力項目を縦一列にする |
 | [0027](0027-store-order-status-keys.md) | Accepted | 注文状態は enum のキーを保存し、表示名は I18n で管理する |
-| [0028](0028-organize-specs-by-behavior.md) | Accepted | 一つの振る舞いをどの層で検証するか決める |
+| [0028](0028-daily-menu-sales-and-order-validation.md) | Accepted | 献立の一覧掲載条件と注文確定時の検証を分ける |
+| [0029](0029-organize-specs-by-behavior.md) | Accepted | 一つの振る舞いをどの層で検証するか決める |
