@@ -14,8 +14,10 @@ RSpec.describe Review, type: :model do
 
     expect(review.reload).to have_attributes(rating: 5, comment: "おいしかったです。")
     duplicate = described_class.create(order:, rating: 4)
-    expect(duplicate).not_to be_persisted
-    expect(duplicate.errors.full_messages).to include("注文は評価済みです。")
+    aggregate_failures do
+      expect(duplicate).not_to be_persisted
+      expect(duplicate.errors.full_messages).to include("注文は評価済みです。")
+    end
     expect do
       described_class.insert_all!([ { order_id: order.id, rating: 4 } ])
     end.to raise_error(ActiveRecord::RecordNotUnique)
@@ -68,11 +70,13 @@ RSpec.describe Review, type: :model do
         end
       end
 
-      expect(duplicate).not_to be_persisted
-      expect(duplicate.errors.of_kind?(:order_id, :taken)).to be(true)
-      expect(duplicate.errors.full_messages).to include("注文は評価済みです。")
-      expect(review_count).to eq(1)
-      expect(order.reload.review.rating).to eq(5)
+      aggregate_failures do
+        expect(duplicate).not_to be_persisted
+        expect(duplicate.errors.of_kind?(:order_id, :taken)).to be(true)
+        expect(duplicate.errors.full_messages).to include("注文は評価済みです。")
+        expect(review_count).to eq(1)
+        expect(order.reload.review.rating).to eq(5)
+      end
     end
   end
 end

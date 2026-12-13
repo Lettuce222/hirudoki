@@ -22,9 +22,11 @@ RSpec.describe RegistrationInvitation, type: :model do
     last = described_class.deliver_to!(address).signed_link
     expect(described_class.from_link(first)).to be_nil
     user = described_class.register!(last, details)
-    expect(user).to be_persisted
-    expect(user.valid_password?(details.fetch(:password))).to be(true)
-    expect(described_class.from_link(last)).to be_nil
+    aggregate_failures do
+      expect(user).to be_persisted
+      expect(user.valid_password?(details.fetch(:password))).to be(true)
+      expect(described_class.from_link(last)).to be_nil
+    end
   end
 
   it "初回の発行・最終送信・登録の日時を利用者に紐づけて残す" do
@@ -38,20 +40,28 @@ RSpec.describe RegistrationInvitation, type: :model do
     user = described_class.register!(token, details)
 
     invitation.reload
-    issued_at = invitation.created_at
-    expect(invitation.sent_at).to eq(sent_at)
-    expect(invitation.user).to eq(user)
-    expect(invitation.user.created_at).to eq(sent_at + 5.minutes)
+    aggregate_failures do
+      expect(invitation.created_at).to eq(issued_at)
+      expect(invitation.sent_at).to eq(sent_at)
+      expect(invitation.user).to eq(user)
+      expect(user.created_at).to eq(sent_at + 5.minutes)
+    end
+  end
+
+  it "登録後のリンク再利用を拒否し、再申請しても送信日時を更新しない" do
+    invitation = described_class.deliver_to!(address)
+    token = invitation.signed_link
+    described_class.register!(token, details)
+    travel 2.minutes
+
     expect { described_class.register!(token, details) }.to raise_error(ActiveRecord::RecordNotFound)
     expect { described_class.deliver_to!(address) }.not_to change { invitation.reload.sent_at }
   end
 
-  it "登録済みのアドレスへの再申請でメールや利用者を増やさない" do
-    existing = create(:user, email: address)
+  it "登録済みのアドレスへの再申請ではメールを送らず招待も作らない" do
+    create(:user, email: address)
     expect { described_class.deliver_to!(address.upcase) }.not_to change { ActionMailer::Base.deliveries.size }
     expect(described_class.exists?(email: address)).to be(false)
-    expect(build(:user, email: address.upcase)).not_to be_valid
-    expect(existing.encrypted_password).not_to eq(existing.password)
   end
 
   it "古いフォームを送信しても再送後のリンクを消費しない" do

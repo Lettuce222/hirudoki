@@ -15,25 +15,36 @@ RSpec.describe DailyMenu, type: :model do
     create(:daily_menu, served_on: served_on.yesterday, bento: saba)
 
     menus = described_class.on_sale
-    expect(menus.filtered_by(served_on: "", bento_type: "")).to contain_exactly(salmon_menu, next_day_menu, western)
-    expect(menus.filtered_by(served_on:)).to contain_exactly(salmon_menu, western)
-    expect(menus.filtered_by(bento_type: "和食")).to contain_exactly(salmon_menu, next_day_menu)
+    aggregate_failures do
+      expect(menus.filtered_by(served_on: "", bento_type: "")).to contain_exactly(salmon_menu, next_day_menu, western)
+      expect(menus.filtered_by(served_on:)).to contain_exactly(salmon_menu, western)
+      expect(menus.filtered_by(bento_type: "和食")).to contain_exactly(salmon_menu, next_day_menu)
+    end
   end
 
-  it "日付、弁当、0以上の整数の提供数上限を指定する" do
-    expect(build(:daily_menu, capacity: 0)).to be_valid
-    expect(build(:daily_menu, capacity: -1)).not_to be_valid
-    expect(build(:daily_menu, capacity: 1.5)).not_to be_valid
-    expect(build(:daily_menu, served_on: nil)).not_to be_valid
-    expect(build(:daily_menu, bento: nil)).not_to be_valid
+  it "提供数上限は0以上の整数に限る" do
+    aggregate_failures do
+      expect(build(:daily_menu, capacity: 0)).to be_valid
+      expect(build(:daily_menu, capacity: -1)).not_to be_valid
+      expect(build(:daily_menu, capacity: 1.5)).not_to be_valid
+    end
+  end
+
+  it "提供日と弁当は必須である" do
+    aggregate_failures do
+      expect(build(:daily_menu, served_on: nil)).not_to be_valid
+      expect(build(:daily_menu, bento: nil)).not_to be_valid
+    end
   end
 
   it "日付が同じなら弁当もタイプも重複せず、別の日には再び登録できる" do
     create(:daily_menu, served_on:, bento: salmon)
-    expect(build(:daily_menu, served_on:, bento: salmon)).not_to be_valid
-    expect(build(:daily_menu, served_on:, bento: saba)).not_to be_valid
-    expect(build(:daily_menu, served_on:, bento: pasta)).to be_valid
-    expect(build(:daily_menu, served_on: served_on.tomorrow, bento: salmon)).to be_valid
+    aggregate_failures do
+      expect(build(:daily_menu, served_on:, bento: salmon)).not_to be_valid
+      expect(build(:daily_menu, served_on:, bento: saba)).not_to be_valid
+      expect(build(:daily_menu, served_on:, bento: pasta)).to be_valid
+      expect(build(:daily_menu, served_on: served_on.tomorrow, bento: salmon)).to be_valid
+    end
   end
 
   it "弁当のタイプ変更を献立へ反映し、同日にタイプが重なる変更を拒む" do
@@ -41,9 +52,11 @@ RSpec.describe DailyMenu, type: :model do
     create(:daily_menu, served_on:, bento: pasta)
     expect(salmon.update(bento_type: "洋食")).to be(false)
     salmon.update!(bento_type: "中華")
-    expect(menu.reload.bento.bento_type).to eq("中華")
-    expect(described_class.column_names).not_to include("category", "bento_type")
-    expect(build(:daily_menu, served_on:, bento: saba)).to be_valid
+    aggregate_failures do
+      expect(menu.reload.bento.bento_type).to eq("中華")
+      expect(described_class.column_names).not_to include("category", "bento_type")
+      expect(build(:daily_menu, served_on:, bento: saba)).to be_valid
+    end
   end
 
   it "弁当を読み込んだ後にタイプが変更された場合も現在のタイプで検証する" do
@@ -79,8 +92,10 @@ RSpec.describe DailyMenu, type: :model do
       create(:order, daily_menu: destination, user:, quantity: 2)
 
       expect(menu.update(served_on: destination.served_on)).to be(false)
-      expect(menu.errors[:served_on]).to include("の変更先で同じ利用者の注文が合計3個を超えます")
-      expect(menu.reload.served_on).to eq(served_on)
+      aggregate_failures do
+        expect(menu.errors[:served_on]).to include("の変更先で同じ利用者の注文が合計3個を超えます")
+        expect(menu.reload.served_on).to eq(served_on)
+      end
     end
 
     it "キャンセル済みを除いた注文が移動先で合計3個なら提供日を変更できる" do
@@ -122,8 +137,10 @@ RSpec.describe DailyMenu, type: :model do
         menu.update(served_on: destination.served_on)
       end
 
-      expect(moved).to be(false)
-      expect(menu.reload.served_on).to eq(served_on)
+      aggregate_failures do
+        expect(moved).to be(false)
+        expect(menu.reload.served_on).to eq(served_on)
+      end
     end
   end
 
@@ -151,8 +168,10 @@ RSpec.describe DailyMenu, type: :model do
       accepted = race(-> { create(:daily_menu, served_on:, bento: first_bento) }) do
         build(:daily_menu, served_on:, bento: second_bento).save
       end
-      expect(accepted).to be(false)
-      expect(DailyMenu.where(served_on:, bento_id: [ first_bento.id, second_bento.id ]).count).to eq(1)
+      aggregate_failures do
+        expect(accepted).to be(false)
+        expect(DailyMenu.where(served_on:, bento_id: [ first_bento.id, second_bento.id ]).count).to eq(1)
+      end
     end
 
     it "献立の登録中に、同日の別の弁当を同じタイプに変更できない" do
@@ -161,8 +180,10 @@ RSpec.describe DailyMenu, type: :model do
       accepted = race(-> { create(:daily_menu, served_on:, bento: first_bento) }) do
         second_bento.update(bento_type: "和食")
       end
-      expect(accepted).to be(false)
-      expect(second_bento.reload.bento_type).to eq("洋食")
+      aggregate_failures do
+        expect(accepted).to be(false)
+        expect(second_bento.reload.bento_type).to eq("洋食")
+      end
     end
 
     it "弁当タイプの変更中に、その変更と重複する献立を保存できない" do
@@ -171,8 +192,10 @@ RSpec.describe DailyMenu, type: :model do
       accepted = race(-> { second_bento.update!(bento_type: "和食") }) do
         build(:daily_menu, served_on:, bento: first_bento).save
       end
-      expect(accepted).to be(false)
-      expect(DailyMenu.exists?(served_on:, bento: first_bento)).to be(false)
+      aggregate_failures do
+        expect(accepted).to be(false)
+        expect(DailyMenu.exists?(served_on:, bento: first_bento)).to be(false)
+      end
     end
   end
 
@@ -188,9 +211,11 @@ RSpec.describe DailyMenu, type: :model do
         order.create_review!(rating:)
       end
 
-      expect(menu.reviews).to contain_exactly(*reviews)
-      expect(menu.average_rating).to eq(3.5)
-      expect(other_menu.average_rating).to be_nil
+      aggregate_failures do
+        expect(menu.reviews).to contain_exactly(*reviews)
+        expect(menu.average_rating).to eq(3.5)
+        expect(other_menu.average_rating).to be_nil
+      end
     end
   end
 end
