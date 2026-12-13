@@ -29,7 +29,6 @@ class RegistrationsController < ApplicationController
   end
 
   def protect_registration_link
-    no_store
     response.headers["Referrer-Policy"] = "no-referrer"
   end
 

@@ -5,6 +5,7 @@ class ApplicationController < ActionController::Base
 
   stale_when_importmap_changes
 
+  before_action :no_store
   before_action :authenticate_user!
 
   private

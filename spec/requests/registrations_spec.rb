@@ -7,6 +7,13 @@ RSpec.describe RegistrationsController, type: :request do
     let(:invitation) { RegistrationInvitation.create!(email: "hana@example.org", sent_at: Time.utc(2028, 2, 28)) }
     let(:token) { invitation.signed_link }
 
+    it "登録画面をキャッシュに残さず、確認リンクを参照元として送信させない" do
+      get new_registration_path(token:)
+
+      expect(response.headers.fetch("Cache-Control").split(/,\s*/)).to include("no-store")
+      expect(response.headers.fetch("Referrer-Policy")).to eq("no-referrer")
+    end
+
     it "フォームで別のメールアドレスを指定しても確認済みのアドレスで登録する" do
       get new_registration_path(token:)
       expect(response.body).to include(invitation.email)

@@ -1,5 +1,4 @@
 class RecurringOrderSettingsController < ApplicationController
-  before_action :no_store
   before_action :set_setting, only: %i[edit update]
 
   def index

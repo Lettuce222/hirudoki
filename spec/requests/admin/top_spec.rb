@@ -24,6 +24,13 @@ RSpec.describe Admin::TopController, type: :request do
 
     before { sign_in administrator }
 
+    it "管理画面のトップをキャッシュに保存させない" do
+      get admin_root_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.headers.fetch("Cache-Control").split(/,\s*/)).to include("no-store")
+    end
+
     it "管理画面のトップに管理者名を表示しない" do
       get admin_root_path
 

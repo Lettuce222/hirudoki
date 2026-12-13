@@ -1,6 +1,4 @@
 class Orders::ReviewsController < ApplicationController
-  before_action :no_store
-
   include OrderScoped
 
   def new
