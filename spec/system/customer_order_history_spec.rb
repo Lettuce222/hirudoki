@@ -43,8 +43,8 @@ RSpec.describe "利用者の注文履歴と評価", type: :system do
       expect(page).to have_text("キャンセル済")
       expect(page).to have_no_link("個数変更")
       expect(page).to have_no_button("注文キャンセル")
-      visit daily_menu_path(menu)
-      expect(page).to have_text("残り3個")
+      visit daily_menus_path
+      expect(page).to have_css("tbody td", text: "3個", exact_text: true)
     end
 
     it "#{device}でキャンセル確認を閉じると、注文済みのまま操作を続けられる" do
@@ -60,26 +60,26 @@ RSpec.describe "利用者の注文履歴と評価", type: :system do
       expect(page).to have_button("注文キャンセル")
     end
 
-    it "#{device}で受取済みの注文の評価を投稿し、献立詳細の平均評価とコメントを確認できる" do
-      menu.bento.update!(description: "だし巻き卵を添えたのり弁当です。")
+    it "#{device}で受取済みの注文に投稿した評価が次回提供分の弁当詳細にも反映される" do
       File.open(Rails.root.join("app/assets/images/salmon-bento.jpg")) do |photo|
         menu.bento.image.attach(io: photo, filename: "salmon-bento.jpg", content_type: "image/jpeg")
       end
-      order = create(:order, user:, daily_menu: menu)
-      order.received!
-      earlier_order = create(:order, daily_menu: menu)
+      travel_to Time.zone.local(2028, 2, 28, 9)
+      earlier_menu = create(:daily_menu, bento: menu.bento, served_on: served_on.yesterday)
+      earlier_order = create(:order, daily_menu: earlier_menu)
       earlier_order.received!
       earlier_order.create_review!(rating: 4, comment: "また注文したいです。")
+      travel_to Time.zone.local(2028, 2, 29, 9)
+      order = create(:order, user:, daily_menu: menu)
+      travel 3.hours
+      order.received!
       resize_viewport(width, height)
       visit profile_path
       click_link menu.bento.name, href: order_path(order)
       click_link "評価投稿"
       expect(page).to have_css(".review-menu img[alt='日替わり弁当']")
-      expect(page).to have_text("だし巻き卵を添えたのり弁当です。")
-      expect(page).to have_text("#{served_on}・和食")
-      expect(page).to have_text("650円（税抜）")
-      expect(page).to have_text("平均評価 4.0")
-      expect(page).to have_text("また注文したいです。")
+      expect(page).to have_text(served_on.iso8601)
+      expect(page).to have_no_text("平均評価")
       select "5点", from: "評価"
       fill_in "コメント（任意）", with: "おいしかったです。"
       expect(page.evaluate_script("document.documentElement.scrollWidth")).to be <= width
@@ -88,11 +88,18 @@ RSpec.describe "利用者の注文履歴と評価", type: :system do
       expect(page).to have_text("評価を投稿しました。")
       expect(page).to have_no_link("評価投稿")
 
-      click_link "献立の評価を見る"
+      click_link "弁当の評価を見る", href: bento_path(menu.bento, anchor: "reviews")
       expect(page).to have_text("平均評価 4.5")
       expect(page).to have_text("おいしかったです。")
       expect(page).to have_text("また注文したいです。")
       expect(page).to be_axe_clean.according_to(*tags)
+
+      create(:daily_menu, bento: menu.bento, served_on: served_on.tomorrow)
+      within("nav[aria-label='パンくず']") { click_link "献立一覧" }
+      expect(page).to have_current_path(daily_menus_path)
+      within("tbody") { click_link menu.bento.name }
+      expect(page).to have_text("平均評価 4.5")
+      expect(page).to have_text("おいしかったです。")
     end
   end
 end

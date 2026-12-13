@@ -44,7 +44,7 @@
 | [0019](0019-enforce-catalog-constraints.md) | Accepted | 弁当タイプを弁当に持たせ、提供日ごとの重複をRailsで防ぐ |
 | [0020](0020-separate-administrator-access.md) | Accepted | 管理者の認証と画面を利用者から分ける |
 | [0021](0021-use-deterministic-dates-in-specs.md) | Accepted | specの入力日は固定し、現在に依存する仕様は基準日時を明示する |
-| [0022](0022-use-one-controller-base-per-namespace.md) | Accepted | コントローラの継承をディレクトリ構成に揃える |
+| [0022](0022-use-one-controller-base-per-namespace.md) | Superseded | コントローラの継承をディレクトリ構成に揃える |
 | [0023](0023-order-cutoff-in-japan.md) | Accepted | 日本時間10:00から当日分を締め切る |
 | [0024](0024-serialize-order-writes-and-key-recurring-generation.md) | Accepted | DB制約・条件付き更新・固定順の行ロックで競合を扱う |
 | [0025](0025-share-customer-ui-with-rails-ui.md) | Accepted | Rails UIで利用者・管理者画面のフォームと外観を揃える |
@@ -52,3 +52,5 @@
 | [0027](0027-store-order-status-keys.md) | Accepted | 注文状態は enum のキーを保存し、表示名は I18n で管理する |
 | [0028](0028-daily-menu-sales-and-order-validation.md) | Accepted | 献立の一覧掲載条件と注文確定時の検証を分ける |
 | [0029](0029-organize-specs-by-behavior.md) | Accepted | 一つの振る舞いをどの層で検証するか決める |
+| [0030](0030-bento-details-and-reviews.md) | Accepted | 弁当ごとに詳細と評価を表示し、注文ごとに評価を受け付ける |
+| [0031](0031-controller-resource-concerns.md) | Accepted | 利用者側は ApplicationController を直接継承し、親リソースの取得に Concern を使う |

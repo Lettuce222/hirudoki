@@ -19,19 +19,28 @@ RSpec.describe RuboCop::Cop::Hirudoki::ControllerBase, :config do
     RUBY
   end
 
-  it "名前空間を掘るときは一つ上の基底クラスを継承する" do
-    expect_no_offenses("class Admin::BaseController < ApplicationController; end", "app/controllers/admin/base_controller.rb")
-    expect_no_offenses("class Admin::Reports::BaseController < Admin::BaseController; end", "app/controllers/admin/reports/base_controller.rb")
-    expect_offense(<<~RUBY, "app/controllers/admin/reports/base_controller.rb")
-      class Admin::Reports::BaseController < ApplicationController
-                                             ^^^^^^^^^^^^^^^^^^^^^ Inherit directly from Admin::BaseController.
+  it "利用者側は名前空間があってもApplicationControllerを直接継承する" do
+    expect_no_offenses("class ProfilesController < ApplicationController; end", "app/controllers/profiles_controller.rb")
+    expect_no_offenses("class Orders::ReviewsController < ApplicationController; end", "app/controllers/orders/reviews_controller.rb")
+    expect_no_offenses("class DailyMenus::OrdersController < ::ApplicationController; end", "app/controllers/daily_menus/orders_controller.rb")
+    expect_offense(<<~RUBY, "app/controllers/orders/reviews_controller.rb")
+      class Orders::ReviewsController < Orders::BaseController
+                                        ^^^^^^^^^^^^^^^^^^^^^^ Inherit directly from ApplicationController.
       end
     RUBY
   end
 
-  it "名前空間の基底クラスを完全名とモジュール内の相対名で指定できる" do
-    expect_no_offenses("class ProfilesController < ApplicationController; end", "app/controllers/profiles_controller.rb")
-    expect_no_offenses("class Admin::Reports::OrdersController < ::Admin::Reports::BaseController; end", "app/controllers/admin/reports/orders_controller.rb")
+  it "管理画面は入れ子の名前空間でもAdmin::BaseControllerを直接継承する" do
+    expect_no_offenses("class Admin::BaseController < ApplicationController; end", "app/controllers/admin/base_controller.rb")
+    expect_no_offenses("class Admin::Reports::OrdersController < ::Admin::BaseController; end", "app/controllers/admin/reports/orders_controller.rb")
+    expect_offense(<<~RUBY, "app/controllers/admin/reports/orders_controller.rb")
+      class Admin::Reports::OrdersController < Admin::Reports::BaseController
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ Inherit directly from Admin::BaseController.
+      end
+    RUBY
+  end
+
+  it "管理画面ではモジュール内の相対名で基底クラスを指定できる" do
     expect_no_offenses(<<~RUBY, "app/controllers/admin/bentos_controller.rb")
       module Admin
         class BentosController < BaseController

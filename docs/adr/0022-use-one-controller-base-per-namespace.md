@@ -1,6 +1,6 @@
 # ADR 0022: コントローラの継承をディレクトリ構成に揃える
 
-- Status: Accepted
+- Status: Superseded by [ADR 0031](0031-controller-resource-concerns.md)
 - Date: 2026-11-24
 - Linear: LET-30
 

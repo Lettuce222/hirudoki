@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe ReviewsController, type: :request do
+RSpec.describe Orders::ReviewsController, type: :request do
   include Devise::Test::IntegrationHelpers
 
   let(:order) do
@@ -22,6 +22,14 @@ RSpec.describe ReviewsController, type: :request do
 
   context "ログイン済みの場合" do
     before { sign_in order.user }
+
+    it "受取済みの注文の評価フォームをキャッシュさせない" do
+      order.received!
+      get new_order_review_path(order)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.headers.fetch("Cache-Control").split(/,\s*/)).to include("no-store")
+    end
 
     it "注文締切後も受取済みの注文を評価でき、投稿すると注文詳細に戻る" do
       travel_to Time.zone.local(2028, 2, 29, 12)

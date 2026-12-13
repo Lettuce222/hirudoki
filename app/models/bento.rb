@@ -6,6 +6,7 @@ class Bento < ApplicationRecord
   scope :asc_by_display_order, -> { order(:display_order, :id) }
 
   has_many :daily_menus, dependent: :restrict_with_error
+  has_many :reviews, through: :daily_menus
   has_one_attached :image
 
   validates :name, presence: true
@@ -16,6 +17,10 @@ class Bento < ApplicationRecord
   validate :bento_type_available_on_offered_dates, on: :update, if: :will_save_change_to_bento_type?
 
   validate :supported_image
+
+  def average_rating
+    reviews.average(:rating)
+  end
 
   private
 

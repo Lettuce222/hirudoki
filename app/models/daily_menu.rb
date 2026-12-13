@@ -51,10 +51,6 @@ class DailyMenu < ApplicationRecord
     Time.current < DailyMenu.order_cutoff_at(served_on)
   end
 
-  def average_rating
-    reviews.average(:rating)
-  end
-
   def remaining_quantity(ordered: orders.not_cancelled.sum(:quantity))
     [ capacity - ordered, 0 ].max
   end

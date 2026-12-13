@@ -1,6 +1,6 @@
 require "rails_helper"
 
-RSpec.describe OrderCancellationsController, type: :request do
+RSpec.describe Orders::CancellationController, type: :request do
   include Devise::Test::IntegrationHelpers
 
   let(:order) do

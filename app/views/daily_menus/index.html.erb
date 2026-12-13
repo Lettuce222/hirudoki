@@ -13,9 +13,9 @@
         <% @menus.each do |menu| %>
           <% remaining = menu.remaining_quantity(ordered: @ordered_by_menu.fetch(menu.id, 0)) %>
           <tr>
-            <td class="menu-thumbnail"><%= render "photo", bento: menu.bento %></td>
+            <td class="menu-thumbnail"><%= render "bentos/photo", bento: menu.bento %></td>
             <th scope="row">
-              <%= link_to menu.bento.name, daily_menu_path(menu, @filters.to_h) %>
+              <%= link_to menu.bento.name, bento_path(menu.bento) %>
               <span class="menu-date-compact"><%= menu.served_on %></span>
               <span class="menu-type-compact"><%= menu.bento.bento_type %></span>
             </th>
