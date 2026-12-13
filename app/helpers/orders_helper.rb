@@ -1,10 +1,6 @@
 module OrdersHelper
-  def order_status_label(status)
-    t("orders.statuses.#{status}")
-  end
-
   def order_status_options
-    Order.statuses.keys.map { |status| [ order_status_label(status), status ] }
+    Order.statuses.keys.map { |status| [ Order.status_i18n(status), status ] }
   end
 
   def order_quantity_options(unit_price:, remaining:, unit_discount: 0)

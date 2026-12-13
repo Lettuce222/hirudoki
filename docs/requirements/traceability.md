@@ -206,7 +206,7 @@ PDFの仕様から実装担当チケットを探し、期待する振る舞い�
 | F-006（評価表示）・F-016〜021 | 既存model specに注文変更・キャンセル・評価の検証がある。PDFを再照合し、利用者の履歴詳細と操作、献立詳細の評価集計への画面導線が不足していることを確認 | 確認用利用者のマイページでは注文履歴が1件表示され、詳細リンクや変更・キャンセル・評価の操作が見つからなかった。献立詳細の評価表示は固定の空表示。本番の再確認は画面実装後 | 2026-11-26 / e41106b | [LET-35]・[LET-36]・[LET-37] |
 | B-034・Q-004〜006 | `spec/demo_seed_spec.rb` を含む全RSpec 208件成功。空の開発DBに確認用シードを2回実行し、60献立、弁当8品、定期設定5件、2役割のアカウント、画像の読み戻しを確認 | 既存の確認用アカウントで両役割のログインに成功。確認時点の本番は和食の献立1件、有効な配達エリア1件、確認用利用者の定期設定0件。シードの投入と再確認はレビュー後 | 2026-11-26 / 本番 e41106b | [LET-44]・[LET-45]・[LET-46] |
 | Q-010・Q-011（例外処理の責務） | `spec/rubocop/cop/hirudoki/controller_active_record_rescue_spec.rb` の6例を含むCopの全48例が成功。旧HealthControllerは1件、モデルへの移動後は0件。`RecordNotFound` を含む19件を既存6ファイルの16行で一時許可 | 静的解析のみ。本番での動作変更なし | 2026-12-12 | [LET-63](https://linear.app/lettuce222/issue/LET-63) |
-| D-007・F-017・F-030 | `spec/models/order_spec.rb`、`spec/requests/admin/orders_spec.rb`、`spec/system/manual_orders_spec.rb`、`spec/system/customer_order_history_spec.rb`、`spec/system/admin/order_operations_spec.rb` を含む全262件成功。3状態の移行・復元と、翻訳だけを「注文済み」に変えた際の4画面への反映を確認 | 本番未反映・未検証 | 2026-12-13 / LET-69 | [LET-69](https://linear.app/lettuce222/issue/LET-69#comment-7216ef02-fdc1-4c29-8a8e-ce70f54e677a) |
+| D-007・F-017・F-030 | `spec/models/order_spec.rb`、`spec/requests/admin/orders_spec.rb`、`spec/system/manual_orders_spec.rb`、`spec/system/customer_order_history_spec.rb`、`spec/system/admin/order_operations_spec.rb` を含む全258件成功。3状態の移行・復元と、翻訳だけを「注文済み」に変えた際の4画面への反映を確認 | 本番未反映・未検証 | 2026-12-13 / LET-69 | [LET-69](https://linear.app/lettuce222/issue/LET-69#comment-464bb4fe-2a67-412d-b027-72c954190825) |
 
 ### 2026年11月26日の提出前確認
 

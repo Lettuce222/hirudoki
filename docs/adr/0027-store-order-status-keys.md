@@ -12,7 +12,7 @@
 
 `Order.status` の enum にはキーと同じシンボルを値として指定する。`orders.status` は文字列のまま、`ordered`（既定）、`received`、`cancelled` の3種に制限する。既存の注文は状態を保って変換する。
 
-利用者の注文履歴・詳細と管理者の注文一覧・状態変更フォームは、`config/locales/orders.ja.yml` の `orders.statuses` から表示名を取得する。フォームは選んだ状態のキーを送信する。
+利用者の注文履歴・詳細と管理者の注文一覧では `order.status_i18n` で表示名を取得する。管理者の状態変更フォームでは `Order.status_i18n(status)` で各選択肢の表示名を取得し、選んだ状態のキーを送信する。どちらも `config/locales/orders.ja.yml` の `orders.statuses` を参照する。
 
 ## 影響
 

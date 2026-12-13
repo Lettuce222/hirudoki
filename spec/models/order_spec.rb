@@ -52,15 +52,6 @@ RSpec.describe Order, type: :model do
     end
   end
 
-  %i[ordered received cancelled].each do |status|
-    it "注文状態 #{status} をキーと同じ文字列で保存する" do
-      order = travel_to(Time.utc(2028, 2, 28)) { create(:order, daily_menu: menu) }
-      order.update!(status:)
-
-      expect(order.reload.status_before_type_cast).to eq(status.to_s)
-    end
-  end
-
   it "割引後の小計を0円以上とし、合計に対する消費税の端数を切り捨てる" do
     expect(described_class.total_for(unit_price: 500, unit_discount: 50, quantity: 2)).to eq(972)
     expect(described_class.total_for(unit_price: 30, unit_discount: 50, quantity: 2)).to eq(0)

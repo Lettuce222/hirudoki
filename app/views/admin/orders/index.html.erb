@@ -10,7 +10,7 @@
             <td><%= order.daily_menu.bento.name %></td>
             <td><%= order.quantity %>個</td>
             <td><%= order.recurring? ? "定期" : "手動" %></td>
-            <td><%= order_status_label(order.status) %></td>
+            <td><%= order.status_i18n %></td>
           </tr>
         <% end %>
       <% end %>
