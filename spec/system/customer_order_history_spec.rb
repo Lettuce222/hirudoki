@@ -16,7 +16,7 @@ RSpec.describe "利用者の注文履歴と評価", type: :system do
   after { Warden.test_reset! }
 
   [ [ "PC", 1280, 900 ], [ "スマートフォン", 390, 844 ] ].each do |device, width, height|
-    it "#{device}で定期注文の個数を変更し、キャンセルすると残数が戻る" do
+    it "#{device}で定期注文の個数を変更してからキャンセルすると、変更後の個数分が残数に戻る" do
       order = create(:order, user:, daily_menu: menu, delivery_area: area, recurring_order_setting: setting)
       resize_viewport(width, height)
       visit profile_path
@@ -38,10 +38,6 @@ RSpec.describe "利用者の注文履歴と評価", type: :system do
       expect(page).to have_text("個数を変更しました。")
       expect(page).to have_text("税込1,296円")
 
-      dismiss_confirm("この注文をキャンセルしますか？") { click_button "注文キャンセル" }
-      expect(page).to have_current_path(order_path(order))
-      expect(page).to have_no_text("キャンセル済")
-
       accept_confirm("この注文をキャンセルしますか？") { click_button "注文キャンセル" }
       expect(page).to have_current_path(order_path(order))
       expect(page).to have_text("キャンセル済")
@@ -49,6 +45,19 @@ RSpec.describe "利用者の注文履歴と評価", type: :system do
       expect(page).to have_no_button("注文キャンセル")
       visit daily_menu_path(menu)
       expect(page).to have_text("残り3個")
+    end
+
+    it "#{device}でキャンセル確認を閉じると、注文済みのまま操作を続けられる" do
+      order = create(:order, user:, daily_menu: menu, delivery_area: area, recurring_order_setting: setting)
+      resize_viewport(width, height)
+      visit order_path(order)
+
+      dismiss_confirm("この注文をキャンセルしますか？") { click_button "注文キャンセル" }
+
+      expect(page).to have_current_path(order_path(order))
+      expect(page).to have_text("注文済")
+      expect(page).to have_no_text("キャンセル済")
+      expect(page).to have_button("注文キャンセル")
     end
 
     it "#{device}で受取済みの注文の評価を投稿し、献立詳細の平均評価とコメントを確認できる" do

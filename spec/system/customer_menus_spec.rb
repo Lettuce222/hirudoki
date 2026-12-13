@@ -25,7 +25,7 @@ RSpec.describe "利用者の献立閲覧", type: :system do
   after { Warden.test_reset! }
 
   [ [ "PC", 1280, 900 ], [ "スマートフォン", 390, 844 ] ].each do |device, width, height|
-    it "#{device}でマイページから献立を探し、弁当詳細と評価欄を確認できる" do
+    it "#{device}でマイページから開いた献立一覧に写真と画像のない弁当の代替表示がある" do
       resize_viewport(width, height)
       visit profile_path
       click_link "献立一覧"
@@ -37,7 +37,11 @@ RSpec.describe "利用者の献立閲覧", type: :system do
       expect(page).to have_css("[aria-label='お弁当箱のイラスト']", count: 1)
       expect(page.evaluate_script("document.documentElement.scrollWidth")).to be <= width
       expect(page).to be_axe_clean.according_to(*accessibility_tags)
+    end
 
+    it "#{device}で献立の詳細と評価欄を確認して一覧に戻ると、提供日と弁当タイプの絞り込みが残る" do
+      resize_viewport(width, height)
+      visit daily_menus_path
       fill_in "提供日", with: date
       select "和食", from: "弁当タイプ"
       click_button "絞り込み"
@@ -49,11 +53,9 @@ RSpec.describe "利用者の献立閲覧", type: :system do
       expect(page).to have_text("まだ評価はありません。")
       expect(page).to be_axe_clean.according_to(*accessibility_tags)
       within("nav[aria-label='パンくず']") { click_link "献立一覧" }
+      expect(page).to have_field("提供日", with: date.iso8601)
       expect(page).to have_select("弁当タイプ", selected: "和食")
       expect(page).to have_css("tbody tr", count: 1)
-      select "ヘルシー", from: "弁当タイプ"
-      click_button "絞り込み"
-      expect(page).to have_text("条件に合う献立はありません。")
     end
   end
 end

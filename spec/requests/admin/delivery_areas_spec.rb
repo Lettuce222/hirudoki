@@ -15,12 +15,16 @@ RSpec.describe Admin::DeliveryAreasController, type: :request do
   context "管理者としてログイン済みの場合" do
     before { sign_in create(:administrator) }
 
-    it "郵便番号の入力エラーを修正して保存し、未参照エリアを削除できる" do
+    it "郵便番号の入力エラーを修正すると配達エリアを登録できる" do
       post admin_delivery_areas_path, params: { delivery_area: area_attributes.merge(postal_code: "abc") }
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("郵便番号")
-      post admin_delivery_areas_path, params: { delivery_area: area_attributes }
-      area = DeliveryArea.find_by!(postal_code: "0012345")
+      expect { post admin_delivery_areas_path, params: { delivery_area: area_attributes } }
+        .to change { DeliveryArea.where(postal_code: "0012345").count }.by(1)
+    end
+
+    it "未参照の配達エリアを削除できる" do
+      area = create(:delivery_area)
       expect { delete admin_delivery_area_path(area) }.to change(DeliveryArea, :count).by(-1)
     end
 

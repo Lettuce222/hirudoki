@@ -45,10 +45,13 @@ RSpec.describe DailyMenu, type: :model do
     expect(described_class.on_sale).to contain_exactly(menu)
   end
 
-  it "日付、弁当、0以上の整数の提供数上限を指定する" do
+  it "提供数上限は0以上の整数に限る" do
     expect(build(:daily_menu, capacity: 0)).to be_valid
     expect(build(:daily_menu, capacity: -1)).not_to be_valid
     expect(build(:daily_menu, capacity: 1.5)).not_to be_valid
+  end
+
+  it "提供日と弁当は必須である" do
     expect(build(:daily_menu, served_on: nil)).not_to be_valid
     expect(build(:daily_menu, bento: nil)).not_to be_valid
   end

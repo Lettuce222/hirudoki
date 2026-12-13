@@ -12,7 +12,17 @@ RSpec.describe "動作確認用のシード" do
     stub_const("ENV", ENV.to_h.except("SEED_ADMIN_EMAIL", "SEED_ADMIN_PASSWORD", "SEED_USER_EMAIL", "SEED_USER_PASSWORD"))
   end
 
-  it "確認期間の各日に販売中の献立を4タイプ用意する" do
+  it "管理者のシードを再実行してもアカウントは重複せず、パスワードは暗号化して保存する" do
+    stub_const("ENV", ENV.to_h.merge("SEED_ADMIN_EMAIL" => "admin@example.test", "SEED_ADMIN_PASSWORD" => "before-change"))
+    expect { Rails.application.load_seed }.to change(Administrator, :count).by(1)
+    administrator = Administrator.find_by!(email: "admin@example.test")
+    expect(administrator.encrypted_password).not_to eq("before-change")
+
+    ENV["SEED_ADMIN_PASSWORD"] = "after-change"
+    expect { Rails.application.load_seed }.not_to change(Administrator, :count)
+  end
+
+  it "弁当8種類と配達エリア3件を用意し、確認期間の各日に4タイプの献立を販売する" do
     load Rails.root.join("db/seeds/demo.rb")
 
     offered_types = DailyMenu.on_sale.pluck(:served_on, "bentos.bento_type").group_by(&:first)
@@ -22,7 +32,7 @@ RSpec.describe "動作確認用のシード" do
     expect(DeliveryArea.active.count).to eq(3)
   end
 
-  it "開発用のアカウントと平日の定期注文設定を一度ずつ作る" do
+  it "再実行しても開発用アカウントと平日の設定を保ち、画像付きの献立が重複しない" do
     2.times { load Rails.root.join("db/seeds/demo.rb") }
 
     administrator = Administrator.find_by!(email: "demo-admin@example.test")

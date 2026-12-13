@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe HealthController, type: :request do
-  it "DBが正常なら200を返す" do
+  it "DBが正常なら /up で200を返す" do
     expect(rails_health_check_path).to eq("/up")
 
     get rails_health_check_path

@@ -77,11 +77,15 @@ RSpec.describe Order, type: :model do
     end
   end
 
-  it "販売停止やエリア無効化を送信時に再確認する" do
+  it "配達エリアの受付が終了していたら注文を確定できない" do
     travel_to(Time.utc(2028, 2, 28)) do
       area.update!(active: false)
       expect(order_for.confirm).to be(false)
-      area.update!(active: true)
+    end
+  end
+
+  it "弁当の販売が停止していたら注文を確定できない" do
+    travel_to(Time.utc(2028, 2, 28)) do
       menu.bento.update!(on_sale: false)
       expect(order_for.confirm).to be(false)
     end
@@ -172,12 +176,17 @@ RSpec.describe Order, type: :model do
       end
     end
 
-    it "変更後に献立の上限または利用者の同日上限を超えると個数を変更できない" do
+    it "献立の残数を超える個数には変更できない" do
       travel_to(Time.zone.local(2028, 2, 29, 9)) do
         create(:order, daily_menu: menu)
         expect(order.change_quantity(3)).to be(false)
         expect(order.errors[:base]).to include("残数が足りません。")
+        expect(order.reload.quantity).to eq(2)
+      end
+    end
 
+    it "別の献立と合わせて同日上限を超える個数には変更できない" do
+      travel_to(Time.zone.local(2028, 2, 29, 9)) do
         menu.update!(capacity: 10)
         other_menu = create(:daily_menu, served_on:, bento: create(:bento, bento_type: "洋食"))
         create(:order, daily_menu: other_menu, user: order.user)

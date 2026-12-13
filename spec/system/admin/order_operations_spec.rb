@@ -1,22 +1,24 @@
 require "rails_helper"
 
 RSpec.describe "管理者の注文・日別リスト・請求額の確認", type: :system do
+  include Warden::Test::Helpers
+
+  after { Warden.test_reset! }
+
   let(:administrator) { create(:administrator) }
   let(:served_on) { Date.new(2028, 2, 29) }
   let(:accessibility_tags) { %i[wcag2a wcag2aa wcag21a wcag21aa wcag22aa] }
 
   [ [ "PC", 1280, 900 ], [ "スマートフォン", 390, 844 ] ].each do |device, width, height|
-    it "#{device}で注文をキャンセルし、日別リストと月別請求に反映されたことを確認できる" do
+    it "#{device}で管理者が注文をキャンセルすると、製造・配達リストと月別請求の集計から除外される" do
       order = travel_to(Time.zone.local(2028, 2, 28, 9)) do
         menu = create(:daily_menu, served_on:)
         create(:order, daily_menu: menu, user: create(:user, name: "太郎"))
         create(:order, daily_menu: menu, quantity: 2)
       end
       resize_viewport(width, height)
+      login_as(administrator, scope: :administrator)
       visit admin_root_path
-      fill_in "メールアドレス", with: administrator.email
-      fill_in "パスワード", with: administrator.password
-      click_button "ログイン"
       click_link "注文一覧"
       expect(page).to have_css("h1", text: "注文一覧")
       expect(page.evaluate_script("document.documentElement.scrollWidth")).to be <= width

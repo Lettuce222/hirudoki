@@ -6,7 +6,7 @@ RSpec.describe "利用者登録", type: :system do
   viewports = [ [ "PC", 1280, 900 ], [ "スマートフォン", 390, 844 ] ]
 
   viewports.each do |device, width, height|
-    it "#{device}でトップから確認メールを経由して登録できる" do
+    it "#{device}でトップから確認メールを経由し、パスワードの誤りを修正して登録できる" do
       resize_viewport(width, height)
       visit root_path
       click_link "利用者登録"

@@ -38,20 +38,26 @@ RSpec.describe RegistrationInvitation, type: :model do
     user = described_class.register!(token, details)
 
     invitation.reload
-    issued_at = invitation.created_at
+    expect(invitation.created_at).to eq(issued_at)
     expect(invitation.sent_at).to eq(sent_at)
     expect(invitation.user).to eq(user)
-    expect(invitation.user.created_at).to eq(sent_at + 5.minutes)
+    expect(user.created_at).to eq(sent_at + 5.minutes)
+  end
+
+  it "登録後のリンク再利用を拒否し、再申請しても送信日時を更新しない" do
+    invitation = described_class.deliver_to!(address)
+    token = invitation.signed_link
+    described_class.register!(token, details)
+    travel 2.minutes
+
     expect { described_class.register!(token, details) }.to raise_error(ActiveRecord::RecordNotFound)
     expect { described_class.deliver_to!(address) }.not_to change { invitation.reload.sent_at }
   end
 
-  it "登録済みのアドレスへの再申請でメールや利用者を増やさない" do
-    existing = create(:user, email: address)
+  it "登録済みのアドレスへの再申請ではメールを送らず招待も作らない" do
+    create(:user, email: address)
     expect { described_class.deliver_to!(address.upcase) }.not_to change { ActionMailer::Base.deliveries.size }
     expect(described_class.exists?(email: address)).to be(false)
-    expect(build(:user, email: address.upcase)).not_to be_valid
-    expect(existing.encrypted_password).not_to eq(existing.password)
   end
 
   it "古いフォームを送信しても再送後のリンクを消費しない" do

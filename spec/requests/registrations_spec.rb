@@ -3,17 +3,31 @@ require "rails_helper"
 RSpec.describe RegistrationsController, type: :request do
   let(:details) { attributes_for(:user).except(:email) }
 
-  it "確認リンクから確認済みのアドレスで登録できる" do
-    invitation = RegistrationInvitation.create!(email: "hana@example.org", sent_at: Time.utc(2028, 2, 28))
-    token = invitation.signed_link
-    get new_registration_path(token:)
-    expect(response.body).to include("hana@example.org")
-    post registration_path, params: { token:, user: details.merge(phone: "") }
-    expect(response).to have_http_status(:unprocessable_content)
-    expect { post registration_path, params: { token:, user: details.merge(email: "other@example.org") } }.to change(User, :count).by(1)
-    follow_redirect!
-    expect(response.body).to include("マイページ", "hana@example.org", details.fetch(:name))
-    expect { post registration_path, params: { token:, user: details } }.not_to change(User, :count)
+  context "有効な確認リンクを使う場合" do
+    let(:invitation) { RegistrationInvitation.create!(email: "hana@example.org", sent_at: Time.utc(2028, 2, 28)) }
+    let(:token) { invitation.signed_link }
+
+    it "フォームで別のメールアドレスを指定しても確認済みのアドレスで登録する" do
+      get new_registration_path(token:)
+      expect(response.body).to include(invitation.email)
+
+      expect { post registration_path, params: { token:, user: details.merge(email: "other@example.org") } }.to change(User, :count).by(1)
+      follow_redirect!
+      expect(response.body).to include("マイページ", invitation.email, details.fetch(:name))
+    end
+
+    it "電話番号の入力エラーを修正すると同じリンクで登録できる" do
+      post registration_path, params: { token:, user: details.merge(phone: "") }
+      expect(response).to have_http_status(:unprocessable_content)
+
+      expect { post registration_path, params: { token:, user: details } }.to change(User, :count).by(1)
+    end
+
+    it "登録に使ったリンクを再利用できない" do
+      expect { post registration_path, params: { token:, user: details } }.to change(User, :count).by(1)
+
+      expect { post registration_path, params: { token:, user: details } }.not_to change(User, :count)
+    end
   end
 
   it "トークンが欠けていると確認メールの再申請を案内する" do

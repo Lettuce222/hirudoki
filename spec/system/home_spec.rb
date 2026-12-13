@@ -1,10 +1,10 @@
 require "rails_helper"
 
-RSpec.describe "Home", type: :system do
-  viewports = [ [ "desktop", 1280, 900 ], [ "mobile", 390, 844 ] ]
+RSpec.describe "トップページ", type: :system do
+  viewports = [ [ "PC", 1280, 900 ], [ "スマートフォン", 390, 844 ] ]
 
   viewports.each do |name, width, height|
-    it "shows an accessible home page on #{name}" do
+    it "#{name}でログインリンクを一つだけ表示し、横はみ出しやaxeの違反がない" do
       resize_viewport(width, height)
       visit root_path
 
@@ -16,7 +16,7 @@ RSpec.describe "Home", type: :system do
   end
 
   [ 640, 641, 720, 721 ].each do |width|
-    it "幅#{width}pxで登録状況に応じた案内とボタンを表示する" do
+    it "幅#{width}pxで登録状況に応じた案内を表示し、利用者登録とログインを同じ幅で配置する" do
       resize_viewport(width, 900)
       visit root_path
 

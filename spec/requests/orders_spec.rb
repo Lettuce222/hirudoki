@@ -10,18 +10,23 @@ RSpec.describe OrdersController, type: :request do
   let(:order) { travel_to(Time.zone.local(2028, 2, 29, 9)) { create(:order, daily_menu: menu, user:) } }
   let(:other_order) { travel_to(Time.zone.local(2028, 2, 29, 9)) { create(:order, daily_menu: menu) } }
 
-  context "利用者としてログインしていない場合" do
-    it "未ログインと管理者専用のセッションからは注文できない" do
-      post daily_menu_orders_path(menu), params: { order: attributes }
+  context "未ログインの場合" do
+    it "注文できない" do
+      expect { post daily_menu_orders_path(menu), params: { order: attributes } }.not_to change(Order, :count)
       expect(response).to redirect_to(root_path)
-      sign_in create(:administrator)
-      post daily_menu_orders_path(menu), params: { order: attributes }
-      expect(response).to redirect_to(root_path)
-      expect(Order.count).to eq(0)
     end
 
     it "注文詳細を開けない" do
       get order_path(order)
+      expect(response).to redirect_to(root_path)
+    end
+  end
+
+  context "管理者としてのみログイン済みの場合" do
+    before { sign_in create(:administrator) }
+
+    it "注文できない" do
+      expect { post daily_menu_orders_path(menu), params: { order: attributes } }.not_to change(Order, :count)
       expect(response).to redirect_to(root_path)
     end
   end
@@ -81,6 +86,27 @@ RSpec.describe OrdersController, type: :request do
         expect(response).to have_http_status(:unprocessable_content)
         expect(Capybara.string(response.body)).to have_css("[role=alert]", text: "この献立の注文受付期間外です。")
       end
+    end
+
+    it "初回注文では配達先が空で、受付中のエリアだけを選択できる" do
+      create(:delivery_area, name: "受付休止", active: false)
+      travel_to(Time.utc(2028, 2, 28)) { get new_daily_menu_order_path(menu) }
+
+      document = Capybara.string(response.body)
+      expect(document.find_field("配達先住所").value.to_s).to be_empty
+      expect(document).to have_select("配達エリア", options: [ "選択してください", area.name ])
+      expect(document.find_field("配達エリア").value.to_s).to be_empty
+    end
+
+    it "前回の配達先住所と受付中のエリアを注文画面の初期値にする" do
+      travel_to(Time.utc(2028, 2, 28)) do
+        create(:order, user:, daily_menu: menu, delivery_area: area, delivery_address: "駅前一丁目3番地")
+        get new_daily_menu_order_path(menu)
+      end
+
+      document = Capybara.string(response.body)
+      expect(document).to have_field("配達先住所", with: "駅前一丁目3番地")
+      expect(document).to have_select("配達エリア", selected: area.name)
     end
 
     it "最近キャンセルした注文の住所も引き継ぎ、無効化されたエリアは選び直す" do

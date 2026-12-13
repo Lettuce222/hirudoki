@@ -10,6 +10,14 @@ RSpec.describe User, type: :model do
     travel_to(Time.zone.local(2028, 2, 28, 9)) { example.run }
   end
 
+  it "メールアドレスの大文字と小文字を区別せず重複を拒否する" do
+    expect(build(:user, email: user.email.upcase)).not_to be_valid
+  end
+
+  it "パスワードを平文のまま保存しない" do
+    expect(user.encrypted_password).not_to eq(user.password)
+  end
+
   it "注文日ではなく提供月で利用者の保存済み合計を請求する" do
     cancelled = create(:order, user:, daily_menu: menu)
     cancelled.change_status(:cancelled)

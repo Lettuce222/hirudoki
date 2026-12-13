@@ -5,10 +5,13 @@ RSpec.describe DailyMenusController, type: :request do
 
   let(:user) { create(:user) }
 
-  context "利用者としてログインしていない場合" do
-    it "ログイン前に献立一覧や詳細を直接開くとトップに戻る" do
+  context "未ログインの場合" do
+    it "献立一覧を開くとトップに戻る" do
       get daily_menus_path
       expect(response).to redirect_to(root_path)
+    end
+
+    it "献立の詳細を開くとトップに戻る" do
       get daily_menu_path(create(:daily_menu))
       expect(response).to redirect_to(root_path)
     end
@@ -94,6 +97,22 @@ RSpec.describe DailyMenusController, type: :request do
         expect(document).to have_text((first_day + 14).iso8601)
         expect(document).to have_no_link("次へ")
       end
+    end
+
+    it "弁当タイプに一致する献立がない場合は空の検索結果を表示する" do
+      create(:daily_menu, served_on: Date.new(2028, 2, 29), bento: create(:bento, bento_type: "和食"))
+
+      get daily_menus_path, params: { bento_type: "ヘルシー" }
+
+      expect(response.body).to include("条件に合う献立はありません。")
+    end
+
+    it "確定した注文の個数を引いた残数が献立一覧に表示される" do
+      menu = create(:daily_menu, served_on: Date.new(2028, 2, 29), capacity: 3)
+      create(:order, daily_menu: menu, user:, quantity: 2)
+      get daily_menus_path
+
+      expect(Capybara.string(response.body)).to have_css("tbody td", text: "1個", exact_text: true)
     end
 
     it "販売を停止した弁当は一覧に出ず、詳細のURLからも閲覧できない" do

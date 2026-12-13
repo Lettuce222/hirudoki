@@ -28,6 +28,17 @@ RSpec.describe RecurringOrderSettingsController, type: :request do
   context "利用者としてログイン済みの場合" do
     before { sign_in user }
 
+    it "登録画面では平日の曜日と受付中の配達エリアだけを選べる" do
+      active_area = create(:delivery_area, name: "駅前")
+      create(:delivery_area, name: "休止エリア", active: false)
+
+      get new_recurring_order_setting_path
+
+      document = Capybara.string(response.body)
+      expect(document).to have_select("曜日", options: %w[曜日を選択 月曜日 火曜日 水曜日 木曜日 金曜日])
+      expect(document).to have_select("配達エリア", options: [ "配達エリアを選択", active_area.name ])
+    end
+
     it "リクエストに別の利用者を指定しても自分の定期注文設定を登録する" do
       post recurring_order_settings_path, params: { recurring_order_setting: settings.merge(user_id: create(:user).id) }
 

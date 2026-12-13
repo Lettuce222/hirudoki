@@ -4,7 +4,7 @@ RSpec.describe "利用者のログインとログアウト", type: :system do
   let!(:user) { create(:user) }
   let(:accessibility_tags) { %i[wcag2a wcag2aa wcag21a wcag21aa wcag22aa] }
 
-  it "端末がダーク配色でもメールアドレスとパスワードの入力欄を白く表示する" do
+  it "ダーク配色でも入力欄が白く、ログイン画面にaxeの違反がない" do
     browser = page.driver.browser
     browser.execute_cdp("Emulation.setEmulatedMedia", features: [ { name: "prefers-color-scheme", value: "dark" } ])
     visit new_user_session_path
