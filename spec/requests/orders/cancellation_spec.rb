@@ -12,7 +12,7 @@ RSpec.describe Orders::CancellationController, type: :request do
   context "未ログインの場合" do
     it "注文をキャンセルできない" do
       post order_cancellation_path(order)
-      expect(response).to redirect_to(root_path)
+      expect(response).to redirect_to(new_user_session_path)
       expect(order.reload).to be_ordered
     end
   end

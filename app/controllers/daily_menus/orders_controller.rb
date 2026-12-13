@@ -1,7 +1,4 @@
 class DailyMenus::OrdersController < ApplicationController
-  before_action :no_store
-  before_action :require_user
-
   include DailyMenuScoped
 
   before_action :set_delivery_areas

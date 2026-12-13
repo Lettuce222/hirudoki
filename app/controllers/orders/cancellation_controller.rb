@@ -1,7 +1,4 @@
 class Orders::CancellationController < ApplicationController
-  before_action :no_store
-  before_action :require_user
-
   include OrderScoped
 
   def create

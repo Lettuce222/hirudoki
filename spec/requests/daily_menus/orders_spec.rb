@@ -9,14 +9,15 @@ RSpec.describe DailyMenus::OrdersController, type: :request do
   let(:attributes) { { quantity: 1, delivery_area_id: delivery_area.id, delivery_address: "駅前一丁目" } }
 
   context "未ログインの場合" do
-    it "献立の存在を確認する前にトップに戻る" do
+    it "献立の存在を確認する前にログイン画面に移る" do
       get new_daily_menu_order_path(-1)
-      expect(response).to redirect_to(root_path)
+      expect(response).to redirect_to(new_user_session_path)
     end
 
-    it "注文できない" do
+    it "注文を作成せず、送信先をログイン後の戻り先に保存しない" do
       expect { post daily_menu_orders_path(daily_menu), params: { order: attributes } }.not_to change(Order, :count)
-      expect(response).to redirect_to(root_path)
+      expect(response).to redirect_to(new_user_session_path)
+      expect(session[:user_return_to]).to be_nil
     end
   end
 
@@ -25,7 +26,7 @@ RSpec.describe DailyMenus::OrdersController, type: :request do
 
     it "注文できない" do
       expect { post daily_menu_orders_path(daily_menu), params: { order: attributes } }.not_to change(Order, :count)
-      expect(response).to redirect_to(root_path)
+      expect(response).to redirect_to(new_user_session_path)
     end
   end
 

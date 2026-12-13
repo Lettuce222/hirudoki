@@ -8,9 +8,9 @@ RSpec.describe BentosController, type: :request do
   let(:user) { create(:user) }
 
   context "未ログインの場合" do
-    it "トップに戻る" do
+    it "ログイン画面に移る" do
       get bento_path(bento)
-      expect(response).to redirect_to(root_path)
+      expect(response).to redirect_to(new_user_session_path)
     end
   end
 

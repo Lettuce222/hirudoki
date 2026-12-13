@@ -7,6 +7,8 @@ ja:
       signed_out: ログアウトしました。
       already_signed_out: ログアウトしました。
     failure:
+      user:
+        unauthenticated: ログインしてください。
       administrator:
         unauthenticated: 管理者としてログインしてください。
       already_authenticated: ログイン済みです。

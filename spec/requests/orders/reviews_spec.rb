@@ -13,10 +13,10 @@ RSpec.describe Orders::ReviewsController, type: :request do
   context "未ログインの場合" do
     it "評価フォームを開けず、投稿もできない" do
       get new_order_review_path(order)
-      expect(response).to redirect_to(root_path)
+      expect(response).to redirect_to(new_user_session_path)
 
       expect { post order_review_path(order), params: { review: attributes } }.not_to change(Review, :count)
-      expect(response).to redirect_to(root_path)
+      expect(response).to redirect_to(new_user_session_path)
     end
   end
 

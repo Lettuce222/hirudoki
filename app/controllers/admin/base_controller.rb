@@ -1,4 +1,5 @@
 class Admin::BaseController < ApplicationController
-  before_action :no_store
+  skip_before_action :authenticate_user!
+
   before_action :authenticate_administrator!
 end

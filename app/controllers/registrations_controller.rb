@@ -1,4 +1,6 @@
 class RegistrationsController < ApplicationController
+  skip_before_action :authenticate_user!
+
   before_action :protect_registration_link
 
   def new
@@ -27,7 +29,6 @@ class RegistrationsController < ApplicationController
   end
 
   def protect_registration_link
-    no_store
     response.headers["Referrer-Policy"] = "no-referrer"
   end
 
