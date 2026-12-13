@@ -36,5 +36,16 @@ RSpec.describe "利用者登録", type: :system do
       expect(page).to have_text("花子")
       expect(page).to be_axe_clean.according_to(*accessibility_tags)
     end
+
+    it "#{device}でログイン画面から利用者登録に進める" do
+      resize_viewport(width, height)
+      visit new_user_session_path
+
+      click_link "利用者登録", exact: true
+
+      expect(page).to have_current_path(new_registration_invitation_path)
+      expect(page).to have_field("メールアドレス")
+      expect(page).to have_button("確認メール送信")
+    end
   end
 end

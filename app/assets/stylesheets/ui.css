@@ -108,6 +108,19 @@
 .ui-form-actions .btn { min-width: 9rem; }
 .ui-form-errors { margin-bottom: 1rem; padding: .65rem 1rem; border-radius: .5rem; background: #fff2ef; }
 
+.ui-form + .ui-links {
+  margin-top: .75rem;
+  align-items: center;
+  column-gap: .5rem;
+}
+
+.ui-form + .ui-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+}
+
 @media (max-width: 640px) {
   .ui-page-heading { align-items: stretch; flex-direction: column; margin-bottom: 1rem; }
   .ui-table :is(th, td) { padding: .55rem .4rem; font-size: .8rem; }
