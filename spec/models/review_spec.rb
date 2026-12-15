@@ -57,22 +57,15 @@ RSpec.describe Review, type: :model do
       [ order.user, order.delivery_area, daily_menu, daily_menu.bento ].each(&:destroy!)
     end
 
-    it "同時投稿を評価済みとして扱い、先に投稿された評価を保持する" do
+    it "同じ注文への同時投稿は一意制約で拒み、先に投稿された評価だけを残す" do
       order.received!
       order_id = order.id
 
-      duplicate, review_count = race(-> { order.create_review!(rating: 5) }) do
-        described_class.transaction do
-          review = described_class.create(order_id:, rating: 3)
-          [ review, described_class.where(order_id:).count ]
-        end
+      race(-> { order.create_review!(rating: 5) }) do
+        expect { described_class.create(order_id:, rating: 3) }.to raise_error(ActiveRecord::RecordNotUnique)
       end
 
-      expect(duplicate).not_to be_persisted
-      expect(duplicate.errors.of_kind?(:order_id, :taken)).to be(true)
-      expect(duplicate.errors.full_messages).to include("注文は評価済みです。")
-      expect(review_count).to eq(1)
-      expect(order.reload.review.rating).to eq(5)
+      expect(described_class.where(order_id:).pluck(:rating)).to eq([ 5 ])
     end
   end
 end
