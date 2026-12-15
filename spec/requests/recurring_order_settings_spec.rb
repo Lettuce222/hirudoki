@@ -71,6 +71,40 @@ RSpec.describe RecurringOrderSettingsController, type: :request do
       expect(response.body).to include("曜日は登録済みです")
     end
 
+    it "登録済みの曜日に変更しようとすると元の曜日を保ち、入力エラーを表示する" do
+      create(:recurring_order_setting, user:, weekday: 2)
+      recurring_order_setting = create(:recurring_order_setting, user:, weekday: 1)
+
+      expect do
+        patch recurring_order_setting_path(recurring_order_setting), params: { recurring_order_setting: { weekday: 2 } }
+      end.not_to change { recurring_order_setting.reload.weekday }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("曜日は登録済みです")
+    end
+
+    context "選択した配達エリアが送信前に削除された場合" do
+      before { delivery_area.destroy! }
+
+      it "定期注文設定を登録せずに配達エリアの選択を促す" do
+        expect do
+          post recurring_order_settings_path, params: { recurring_order_setting: recurring_order_setting_attributes }
+        end.not_to change(RecurringOrderSetting, :count)
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("配達エリアを選択してください")
+      end
+
+      it "元の配達エリアを変更せずに配達エリアの選択を促す" do
+        recurring_order_setting = create(:recurring_order_setting, user:)
+
+        expect do
+          patch recurring_order_setting_path(recurring_order_setting),
+            params: { recurring_order_setting: recurring_order_setting_attributes }
+        end.not_to change { recurring_order_setting.reload.delivery_area_id }
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("配達エリアを選択してください")
+      end
+    end
+
     it "週末の設定や受付終了した配達エリアを新規登録できない" do
       delivery_area.update!(active: false)
 
