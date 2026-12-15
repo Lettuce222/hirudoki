@@ -8,7 +8,7 @@ class Orders::ReviewsController < ApplicationController
   end
 
   def create
-    @review = Review.new(review_params.merge(order: @order))
+    @review = Review.new(review_params.merge(order_id: @order.id))
     if @review.save
       redirect_to @order, notice: "評価を投稿しました。", status: :see_other
     else

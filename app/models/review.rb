@@ -11,7 +11,7 @@ class Review < ApplicationRecord
 
   def order_is_reviewable
     return unless order
-    return if order.persisted? && order.reload.received?
+    return if reload_order&.received?
 
     errors.add(:order, "は受取済みの場合だけ評価できます。")
   end
