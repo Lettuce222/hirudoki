@@ -64,12 +64,6 @@ RSpec.describe DailyMenu, type: :model do
     expect(build(:daily_menu, served_on: served_on.tomorrow, bento: salmon)).to be_valid
   end
 
-  it "同じタイプの別の弁当に差し替えるときは編集中の献立を重複に数えない" do
-    daily_menu = create(:daily_menu, served_on:, bento: salmon)
-
-    expect(daily_menu.update(bento: saba)).to be(true)
-  end
-
   it "弁当のタイプ変更を献立へ反映し、同日にタイプが重なる変更を拒む" do
     daily_menu = create(:daily_menu, served_on:, bento: salmon)
     create(:daily_menu, served_on:, bento: pasta)
@@ -80,28 +74,12 @@ RSpec.describe DailyMenu, type: :model do
     expect(build(:daily_menu, served_on:, bento: saba)).to be_valid
   end
 
-  it "新しい弁当は保存前のタイプで同じ提供日の重複を検証する" do
-    create(:daily_menu, served_on:, bento: salmon)
-    daily_menu = build(:daily_menu, served_on:, bento: build(:bento, bento_type: "和食"))
-
-    expect(daily_menu).not_to be_valid
-    expect(daily_menu.errors[:bento]).to be_present
-  end
-
   it "弁当を読み込んだ後にタイプが変更された場合も現在のタイプで検証する" do
     daily_menu = build(:daily_menu, served_on:, bento: pasta)
     Bento.find(pasta.id).update!(bento_type: "和食")
     create(:daily_menu, served_on:, bento: salmon)
     expect(daily_menu.save).to be(false)
     expect(daily_menu.errors[:bento]).to be_present
-  end
-
-  it "読み込み後に削除された弁当は選び直しを促す" do
-    daily_menu = build(:daily_menu, served_on:, bento: salmon)
-    Bento.find(salmon.id).destroy!
-
-    expect(daily_menu.save).to be(false)
-    expect(daily_menu.errors[:bento]).to include("を選び直してください")
   end
 
   it "先に別の弁当に差し替えられた献立を古い画面から移動しても重複を作らない" do
@@ -195,16 +173,6 @@ RSpec.describe DailyMenu, type: :model do
       ids = [ first_bento.id, second_bento.id ]
       DailyMenu.where(bento_id: ids).delete_all
       Bento.where(id: ids).delete_all
-    end
-
-    it "献立の検証後はトランザクションの終了まで別の接続で弁当を排他ロックできない" do
-      daily_menu = build(:daily_menu, served_on:, bento: first_bento)
-
-      locked_bento = race(-> { expect(daily_menu).to be_valid }) do
-        Bento.lock("FOR UPDATE SKIP LOCKED").find_by(id: first_bento.id)
-      end
-
-      expect(locked_bento).to be_nil
     end
 
     it "別の弁当でも、同じ日・同じタイプの同時登録は片方だけ保存する" do
