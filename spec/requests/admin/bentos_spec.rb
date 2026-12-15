@@ -25,6 +25,14 @@ RSpec.describe Admin::BentosController, type: :request do
   context "管理者としてログイン済みの場合" do
     before { sign_in create(:administrator) }
 
+    it "弁当名が空なら登録せずに入力エラーを表示する" do
+      attributes = attributes_for(:bento, name: "")
+
+      expect { post admin_bentos_path, params: { bento: attributes } }.not_to change(Bento, :count)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("弁当名を入力してください")
+    end
+
     it "献立が参照する弁当は削除できない" do
       create(:daily_menu, bento:)
 
