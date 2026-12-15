@@ -9,9 +9,9 @@ class RegistrationInvitation < ApplicationRecord
   validates :email, presence: true, format: { with: Devise.email_regexp }, length: { maximum: 254 }
   generates_token_for(:registration, expires_in: LINK_LIFETIME) { sent_at&.utc }
 
-  def self.deliver_to!(address)
+  def self.deliver_to(address)
     candidate_registration_invitation = new(email: address)
-    candidate_registration_invitation.validate!
+    return nil unless candidate_registration_invitation.valid?
     return candidate_registration_invitation if User.exists?(email: candidate_registration_invitation.email)
 
     transaction do

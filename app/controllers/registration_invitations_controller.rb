@@ -9,12 +9,14 @@ class RegistrationInvitationsController < ApplicationController
   def new; end
 
   def create
-    registration_invitation = RegistrationInvitation.deliver_to!(params[:email].to_s)
-    session[:registration_email] = registration_invitation.email
-    redirect_to registration_invitation_path, status: :see_other
-  rescue ActiveRecord::RecordInvalid # rubocop:todo Hirudoki/ControllerActiveRecordRescue
-    @error = "有効なメールアドレスを入力してください。"
-    render :new, status: :unprocessable_content
+    registration_invitation = RegistrationInvitation.deliver_to(params[:email].to_s)
+    if registration_invitation
+      session[:registration_email] = registration_invitation.email
+      redirect_to registration_invitation_path, status: :see_other
+    else
+      @error = "有効なメールアドレスを入力してください。"
+      render :new, status: :unprocessable_content
+    end
   rescue Net::SMTPError, SocketError, SystemCallError, Timeout::Error, OpenSSL::SSL::SSLError
     @error = "確認メールを送信できませんでした。時間をおいてもう一度お試しください。"
     render :new, status: :service_unavailable

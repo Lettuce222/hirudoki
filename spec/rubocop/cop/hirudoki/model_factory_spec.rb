@@ -31,7 +31,7 @@ RSpec.describe RuboCop::Cop::Hirudoki::ModelFactory, :config do
         build(:user)
         create(:user)
         User.find_by(email: "hana@example.org")
-        RegistrationInvitation.deliver_to!("hana@example.org")
+        RegistrationInvitation.deliver_to("hana@example.org")
         Mail::Address.new("hana@example.org")
         describe Mail::Address do
           described_class.new

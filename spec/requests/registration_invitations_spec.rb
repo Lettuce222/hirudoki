@@ -14,6 +14,27 @@ RSpec.describe RegistrationInvitationsController, type: :request do
     expect(RegistrationInvitation.from_link(token)).to eq(registration_invitation)
   end
 
+  it "登録済みのアドレスでも同じ確認画面に進み、メールは送信しない" do
+    create(:user, email: "hana@example.org")
+
+    expect do
+      post registration_invitation_path, params: { email: " HANA@example.org " }
+    end.not_to change { ActionMailer::Base.deliveries.size }
+
+    expect(response).to redirect_to(registration_invitation_path)
+    follow_redirect!
+    expect(response.body).to include("hana@example.org")
+  end
+
+  it "送信がタイムアウトしたら503で再試行を案内する" do
+    allow(RegistrationMailer).to receive(:confirmation).and_raise(Net::ReadTimeout)
+
+    post registration_invitation_path, params: { email: "hana@example.org" }
+
+    expect(response).to have_http_status(:service_unavailable)
+    expect(response.body).to include("確認メールを送信できませんでした。時間をおいてもう一度お試しください。")
+  end
+
   it "メールアドレスに誤りがあれば送信せず入力画面に戻す" do
     expect { post registration_invitation_path, params: { email: "invalid" } }.not_to change { ActionMailer::Base.deliveries.size }
     expect(response).to have_http_status(:unprocessable_content)
