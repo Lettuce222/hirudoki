@@ -9,17 +9,16 @@ class RegistrationInvitationsController < ApplicationController
   def new; end
 
   def create
-    registration_invitation = RegistrationInvitation.deliver_to(params[:email].to_s)
-    if registration_invitation
-      session[:registration_email] = registration_invitation.email
+    @registration_invitation = RegistrationInvitation.deliver_to(params[:email].to_s)
+
+    if @registration_invitation.errors.empty?
+      session[:registration_email] = @registration_invitation.email
       redirect_to registration_invitation_path, status: :see_other
+    elsif @registration_invitation.errors.of_kind?(:base, :delivery_failed)
+      render :new, status: :service_unavailable
     else
-      @error = "有効なメールアドレスを入力してください。"
       render :new, status: :unprocessable_content
     end
-  rescue Net::SMTPError, SocketError, SystemCallError, Timeout::Error, OpenSSL::SSL::SSLError
-    @error = "確認メールを送信できませんでした。時間をおいてもう一度お試しください。"
-    render :new, status: :service_unavailable
   end
 
   def show

@@ -32,6 +32,7 @@ RSpec.describe RegistrationInvitationsController, type: :request do
     post registration_invitation_path, params: { email: "hana@example.org" }
 
     expect(response).to have_http_status(:service_unavailable)
+    expect(response.body).to include('value="hana@example.org"')
     expect(response.body).to include("確認メールを送信できませんでした。時間をおいてもう一度お試しください。")
   end
 

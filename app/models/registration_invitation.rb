@@ -10,21 +10,34 @@ class RegistrationInvitation < ApplicationRecord
   generates_token_for(:registration, expires_in: LINK_LIFETIME) { sent_at&.utc }
 
   def self.deliver_to(address)
-    candidate_registration_invitation = new(email: address)
-    return nil unless candidate_registration_invitation.valid?
-    return candidate_registration_invitation if User.exists?(email: candidate_registration_invitation.email)
+    registration_invitation = new(email: address)
+    return registration_invitation unless registration_invitation.valid?
+    return registration_invitation if User.exists?(email: registration_invitation.email)
 
-    transaction do
+    persisted_registration_invitation = deliver_confirmation_to(registration_invitation.email)
+    return persisted_registration_invitation if persisted_registration_invitation
+
+    registration_invitation.errors.add(:base, :delivery_failed)
+    registration_invitation
+  end
+
+  def self.deliver_confirmation_to(email)
+    transaction(requires_new: true) do
       # 初回の申請が重なっても、再送時と同じ行をロックする。
-      insert_all([ { email: candidate_registration_invitation.email } ], unique_by: :email)
-      registration_invitation = lock.find_by!(email: candidate_registration_invitation.email)
-      unless registration_invitation.user_id? || registration_invitation.sent_at&.after?(RESEND_INTERVAL.ago)
-        registration_invitation.update!(sent_at: Time.current)
+      insert_all([ { email: } ], unique_by: :email)
+      registration_invitation = lock.find_by!(email:)
+      next registration_invitation if registration_invitation.user_id? || registration_invitation.sent_at&.after?(RESEND_INTERVAL.ago)
+
+      registration_invitation.update!(sent_at: Time.current)
+      begin
         RegistrationMailer.confirmation(registration_invitation).deliver_now
+      rescue Net::SMTPError, SocketError, SystemCallError, Timeout::Error, OpenSSL::SSL::SSLError
+        raise ActiveRecord::Rollback
       end
       registration_invitation
     end
   end
+  private_class_method :deliver_confirmation_to
 
   def self.from_link(token)
     pending.find_by_token_for(:registration, token) if token.is_a?(String) && token.present?

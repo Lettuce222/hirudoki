@@ -26,6 +26,14 @@ ja:
   activerecord:
     errors:
       models:
+        registration_invitation:
+          attributes:
+            email:
+              blank: "有効なメールアドレスを入力してください。"
+              invalid: "有効なメールアドレスを入力してください。"
+              too_long: "有効なメールアドレスを入力してください。"
+            base:
+              delivery_failed: "確認メールを送信できませんでした。時間をおいてもう一度お試しください。"
         review:
           attributes:
             rating:
