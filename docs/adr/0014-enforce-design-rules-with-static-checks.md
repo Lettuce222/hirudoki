@@ -31,7 +31,7 @@ DB制約違反の解釈や入力エラーへの変換はモデルが担当し、
 
 `ActiveRecord::RecordNotFound` も検出する。通常の404応答はRailsに任せられる。登録リンクの失効など、業務上の理由でレコードが見つからない場合はモデルで判断する。コントローラーで例外を捕捉する必要がある場合は、理由を個別にレビューする。
 
-既存の処理は該当行の `# rubocop:todo Hirudoki/ControllerActiveRecordRescue` だけで一時許可する。ファイル全体を除外すると同じコントローラーでの新しい違反を見逃すため、処理をモデルへ移すたびにその行の指定も削除する。残件は `bin/rubocop --only Hirudoki/ControllerActiveRecordRescue --ignore-disable-comments app/controllers` で確認できる。
+既存の処理は該当行の `# rubocop:todo Hirudoki/ControllerActiveRecordRescue` だけで一時許可する。ファイル全体を除外すると同じコントローラーでの新しい違反を見逃すため、処理をモデルへ移すか、[ADR 0024](0024-serialize-order-writes-and-key-recurring-generation.md) の配達エリアのように個別の例外処理を廃止したら、その行の指定も削除する。残件は `bin/rubocop --only Hirudoki/ControllerActiveRecordRescue --ignore-disable-comments app/controllers` で確認できる。
 
 ## Alternatives considered
 

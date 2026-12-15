@@ -23,6 +23,25 @@ RSpec.describe Admin::DeliveryAreasController, type: :request do
         .to change { DeliveryArea.where(postal_code: "0012345").count }.by(1)
     end
 
+    it "登録済みの郵便番号で配達エリアを追加しようとすると入力エラーを表示する" do
+      create(:delivery_area, **delivery_area_attributes)
+
+      expect { post admin_delivery_areas_path, params: { delivery_area: delivery_area_attributes } }
+        .not_to change(DeliveryArea, :count)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("郵便番号は登録済みです")
+    end
+
+    it "別の配達エリアの郵便番号に変更しようとすると元の番号を保ち、入力エラーを表示する" do
+      create(:delivery_area, **delivery_area_attributes)
+      delivery_area = create(:delivery_area)
+
+      expect { patch admin_delivery_area_path(delivery_area), params: { delivery_area: delivery_area_attributes } }
+        .not_to change { delivery_area.reload.postal_code }
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("郵便番号は登録済みです")
+    end
+
     it "未参照の配達エリアを削除できる" do
       delivery_area = create(:delivery_area)
       expect { delete admin_delivery_area_path(delivery_area) }.to change(DeliveryArea, :count).by(-1)
