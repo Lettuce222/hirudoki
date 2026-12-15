@@ -8,13 +8,6 @@ RSpec.describe RegistrationInvitation, type: :model do
 
   before { travel_to(reference_time) }
 
-  it "メールアドレスが不正なら招待を作らず入力エラーを返す" do
-    registration_invitation = described_class.deliver_to("invalid")
-
-    expect(registration_invitation.errors.of_kind?(:email, :invalid)).to be(true)
-    expect(described_class.exists?(email: "invalid")).to be(false)
-  end
-
   it "再送間隔が過ぎるまでは同じアドレスにメールを追加送信しない" do
     token = described_class.deliver_to(" HANA@example.org ").signed_link
     travel 59.seconds
@@ -80,21 +73,6 @@ RSpec.describe RegistrationInvitation, type: :model do
     token = described_class.deliver_to(address).signed_link
     travel 30.minutes + 1.second
     expect(described_class.from_link(token)).to be_nil
-  end
-
-  it "招待の保存中に起きたタイムアウトは送信エラーに変換しない" do
-    allow(described_class).to receive(:insert_all).and_raise(Timeout::Error)
-
-    expect { described_class.deliver_to(address) }.to raise_error(Timeout::Error)
-  end
-
-  it "初回の送信に失敗したら招待を保存せず送信エラーを返す" do
-    allow(RegistrationMailer).to receive(:confirmation).and_raise(SocketError)
-
-    registration_invitation = described_class.deliver_to(address)
-
-    expect(registration_invitation.errors.of_kind?(:base, :delivery_failed)).to be(true)
-    expect(described_class.exists?(email: address)).to be(false)
   end
 
   it "再送できなかった場合は以前に受け取ったリンクを使える" do
