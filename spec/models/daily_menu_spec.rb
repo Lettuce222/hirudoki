@@ -74,6 +74,14 @@ RSpec.describe DailyMenu, type: :model do
     expect(build(:daily_menu, served_on:, bento: saba)).to be_valid
   end
 
+  it "新しい弁当は保存前のタイプで同じ提供日の重複を検証する" do
+    create(:daily_menu, served_on:, bento: salmon)
+    daily_menu = build(:daily_menu, served_on:, bento: build(:bento, bento_type: "和食"))
+
+    expect(daily_menu).not_to be_valid
+    expect(daily_menu.errors[:bento]).to be_present
+  end
+
   it "弁当を読み込んだ後にタイプが変更された場合も現在のタイプで検証する" do
     daily_menu = build(:daily_menu, served_on:, bento: pasta)
     Bento.find(pasta.id).update!(bento_type: "和食")

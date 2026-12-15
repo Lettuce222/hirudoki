@@ -28,6 +28,13 @@ RSpec.describe Review, type: :model do
     end
   end
 
+  it "未保存の注文は受取済みでも評価できない" do
+    review = described_class.new(order: build(:order, status: :received), rating: 5)
+
+    expect(review).not_to be_valid
+    expect(review.errors[:order]).to include("は受取済みの場合だけ評価できます。")
+  end
+
   it "表示後に注文がキャンセルされた場合は古い注文状態で投稿できない" do
     order.received!
     stale_order = Order.find(order.id)

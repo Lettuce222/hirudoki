@@ -73,7 +73,7 @@ class DailyMenu < ApplicationRecord
   end
 
   def unique_bento_type_on_served_on
-    bento_type = bento.new_record? ? bento.bento_type : Bento.where(id: bento_id).pick(:bento_type)
+    bento_type = bento.new_record? ? bento.bento_type : reload_bento&.bento_type
     same_type_daily_menus = DailyMenu.with_bento_type(bento_type).where(served_on:)
     errors.add(:bento, "のタイプは同じ提供日にすでに登録されています") if same_type_daily_menus.where.not(id:).exists?
   end
