@@ -18,12 +18,6 @@ class Admin::DailyMenusController < Admin::BaseController
     else
       render :form, status: :unprocessable_content
     end
-  rescue ActiveRecord::RecordNotUnique # rubocop:todo Hirudoki/ControllerActiveRecordRescue
-    @daily_menu.errors.add(:bento, "は同じ提供日にすでに登録されています")
-    render :form, status: :unprocessable_content
-  rescue ActiveRecord::InvalidForeignKey # rubocop:todo Hirudoki/ControllerActiveRecordRescue
-    @daily_menu.errors.add(:bento, "を選び直してください")
-    render :form, status: :unprocessable_content
   end
 
   def edit
@@ -36,12 +30,6 @@ class Admin::DailyMenusController < Admin::BaseController
     else
       render :form, status: :unprocessable_content
     end
-  rescue ActiveRecord::RecordNotUnique # rubocop:todo Hirudoki/ControllerActiveRecordRescue
-    @daily_menu.errors.add(:bento, "は同じ提供日にすでに登録されています")
-    render :form, status: :unprocessable_content
-  rescue ActiveRecord::InvalidForeignKey # rubocop:todo Hirudoki/ControllerActiveRecordRescue
-    @daily_menu.errors.add(:bento, "を選び直してください")
-    render :form, status: :unprocessable_content
   end
 
   def destroy
@@ -51,8 +39,6 @@ class Admin::DailyMenusController < Admin::BaseController
       alert = @daily_menu.errors[:base].first || "日別献立を削除できませんでした。"
       redirect_to admin_daily_menus_path, alert:, status: :see_other
     end
-  rescue ActiveRecord::InvalidForeignKey # rubocop:todo Hirudoki/ControllerActiveRecordRescue
-    redirect_to admin_daily_menus_path, alert: "日別献立を削除できませんでした。注文履歴を確認してください。", status: :see_other
   end
 
   private
