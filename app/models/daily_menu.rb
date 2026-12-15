@@ -68,14 +68,21 @@ class DailyMenu < ApplicationRecord
       end
 
       validate_rescheduled_orders if persisted? && will_save_change_to_served_on?
+
+      begin
+        bento.lock!("FOR SHARE")
+      rescue ActiveRecord::RecordNotFound
+        errors.add(:bento, "を選び直してください")
+        next
+      end
+
       unique_bento_type_on_served_on
     end
   end
 
   def unique_bento_type_on_served_on
-    bento_type = bento.new_record? ? bento.bento_type : reload_bento&.bento_type
-    same_type_daily_menus = DailyMenu.with_bento_type(bento_type).where(served_on:)
-    errors.add(:bento, "のタイプは同じ提供日にすでに登録されています") if same_type_daily_menus.where.not(id:).exists?
+    same_type_other_daily_menus = DailyMenu.with_bento_type(bento.bento_type).where(served_on:).where.not(id:)
+    errors.add(:bento, "のタイプは同じ提供日にすでに登録されています") if same_type_other_daily_menus.exists?
   end
 
   def validate_rescheduled_orders
