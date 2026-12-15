@@ -18,9 +18,6 @@ class Admin::BentosController < Admin::BaseController
     else
       render :form, status: :unprocessable_content
     end
-  rescue ActiveRecord::RecordNotUnique, ActiveRecord::InvalidForeignKey # rubocop:todo Hirudoki/ControllerActiveRecordRescue
-    @bento.errors.add(:base, "弁当を保存できませんでした。入力内容を確認してから、もう一度保存してください。")
-    render :form, status: :unprocessable_content
   end
 
   def edit
@@ -33,9 +30,6 @@ class Admin::BentosController < Admin::BaseController
     else
       render :form, status: :unprocessable_content
     end
-  rescue ActiveRecord::RecordNotUnique, ActiveRecord::InvalidForeignKey # rubocop:todo Hirudoki/ControllerActiveRecordRescue
-    @bento.errors.add(:base, "弁当を保存できませんでした。入力内容を確認してから、もう一度保存してください。")
-    render :form, status: :unprocessable_content
   end
 
   def destroy
@@ -45,8 +39,6 @@ class Admin::BentosController < Admin::BaseController
       alert = @bento.errors[:base].first || "弁当を削除できませんでした。"
       redirect_to admin_bentos_path, alert:, status: :see_other
     end
-  rescue ActiveRecord::InvalidForeignKey # rubocop:todo Hirudoki/ControllerActiveRecordRescue
-    redirect_to admin_bentos_path, alert: "弁当を削除できませんでした。日別献立で使われていないか確認してください。", status: :see_other
   end
 
   private
